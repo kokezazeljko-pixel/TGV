@@ -7,6 +7,13 @@ const cdn = (s, swr) => [{ key: "Vercel-CDN-Cache-Control", value: `max-age=${s}
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // station pages whose station got a clean name (supabase/migrations/20261129_stop_names_all.sql)
+  async redirects() {
+    return [
+      { source: "/station/de/augsburg-hauptbahnhof", destination: "/station/de/augsburg-hbf", permanent: true },
+      { source: "/station/lu/hettange-grande-gare-sncf", destination: "/station/lu/hettange-grande", permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: "/train/:country/:slug", headers: cdn(172800, 604800) }, // the 7-day numbers change once a day; 2 days (28.11)
