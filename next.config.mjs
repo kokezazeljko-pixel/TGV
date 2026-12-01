@@ -1,4 +1,4 @@
-// Pages rendered on each request (train and route pages for two days, station pages for 10 minutes) are kept by Vercel's CDN, so a search
+// Pages rendered on each request (train and route pages for two days, station pages for 30 minutes) are kept by Vercel's CDN, so a search
 // engine or bot that loads the same page again does not run the server function each time (24.11.2026: the free plan's
 // 4 hours of Active CPU were 75% used). The CDN cache is not ISR: it costs no ISR writes. These pages read no cookies,
 // and today's delays on a train page are loaded in the browser, so a copy that is a little older shows the same thing.
@@ -19,7 +19,7 @@ const nextConfig = {
       { source: "/train/:country/:slug", headers: cdn(172800, 604800) }, // the 7-day numbers change once a day; 2 days (28.11)
       { source: "/train/:country/:slug/:image", headers: cdn(604800, 604800) }, // the share picture (opengraph-image…), the only address below a train page
       { source: "/route/:country/:slug", headers: cdn(172800, 604800) },
-      { source: "/station/:country/:slug", headers: cdn(600, 3600) }, // today's departures are on the page
+      { source: "/station/:country/:slug", headers: cdn(1800, 3600) }, // today's departures are on the page; 30 min (1.12: Active CPU 3 h 34 min of 4 h)
     ];
   },
 };
