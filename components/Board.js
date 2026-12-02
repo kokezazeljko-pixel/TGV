@@ -23,6 +23,7 @@ import { useLang } from "@/components/LangProvider";
 import { LOCALES } from "@/lib/i18n";
 import TrainMap, { PinShape } from "@/components/TrainMap";
 import Features from "@/components/Features";
+import ReportNews from "@/components/ReportNews";
 
 // "Paris-Est" = "Paris Est", "Paris Gare de Lyon Hall 1 - 2" = "Paris Gare de Lyon", but "Lyon Perrache" ≠ "Lyon Part-Dieu"
 const normName = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\bhall\b|\d+/g, " ").replace(/[^a-z]+/g, " ").trim();
@@ -306,6 +307,7 @@ export default function Board({ initialTrains, initialCounts, today, loadError }
 
   return (
     <>
+      <ReportNews />
       <div className="countries" role="group" aria-label={t("countryGroup")}>
         {COUNTRIES.map((c) => (
           <button key={c} type="button" className="countrybtn" aria-pressed={country === c} onClick={() => chooseCountry(c)}>
