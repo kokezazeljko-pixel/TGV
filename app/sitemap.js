@@ -15,6 +15,10 @@ export const revalidate = 86400;
 // Countries without live data yet (Portugal: timetable only) stay out: their pages still work, but search engines
 // see them as thin and spend their time better on the others.
 const NO_LIVE = new Set(["pt"]);
+// A page's date is the Monday of the week it last ran, not the day itself (3.12.2026): with the day, every train that
+// runs looked changed each day, so Google and Bing loaded all ~8,000 train pages again every day (about 9,000 server
+// renders a day, most of the Vercel Active CPU). The 7-day figures on a page change slowly, so once a week is enough.
+const weekOf = (day) => { const d = new Date(day + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d; };
 
 async function trainPages() {
   if (!isConfigured) return [];
@@ -26,7 +30,7 @@ async function trainPages() {
     data.push(...part);
     if (part.length < 1000) break;
   }
-  return data.filter((r) => !NO_LIVE.has(r.country)).map((r) => ({ url: `${SITE_URL}${trainPageHref(r.country, r.type, r.number)}`, lastModified: new Date(r.last_day + "T12:00:00Z"), changeFrequency: "daily", priority: 0.6 }));
+  return data.filter((r) => !NO_LIVE.has(r.country)).map((r) => ({ url: `${SITE_URL}${trainPageHref(r.country, r.type, r.number)}`, lastModified: weekOf(r.last_day), changeFrequency: "weekly", priority: 0.6 }));
 }
 
 export default async function sitemap() {
@@ -36,7 +40,7 @@ export default async function sitemap() {
     { url: `${SITE_URL}/report/2026-11`, lastModified: new Date("2026-12-01"), changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/privacy`, lastModified: new Date("2026-10-03"), changeFrequency: "yearly", priority: 0.3 },
     ...(await trainPages()),
-    ...(await routeAddresses()).filter((r) => !NO_LIVE.has(r.country)).map((r) => ({ url: `${SITE_URL}${routePageHref(r.country, r.origin, r.destination)}`, lastModified: new Date(r.last_day + "T12:00:00Z"), changeFrequency: "daily", priority: 0.6 })),
-    ...(await stationAddresses()).filter((r) => !NO_LIVE.has(r.country)).map((r) => ({ url: `${SITE_URL}${stationPageHref(r.country, r.name)}`, lastModified: new Date(r.last_day + "T12:00:00Z"), changeFrequency: "daily", priority: 0.7 })),
+    ...(await routeAddresses()).filter((r) => !NO_LIVE.has(r.country)).map((r) => ({ url: `${SITE_URL}${routePageHref(r.country, r.origin, r.destination)}`, lastModified: weekOf(r.last_day), changeFrequency: "weekly", priority: 0.6 })),
+    ...(await stationAddresses()).filter((r) => !NO_LIVE.has(r.country)).map((r) => ({ url: `${SITE_URL}${stationPageHref(r.country, r.name)}`, lastModified: weekOf(r.last_day), changeFrequency: "weekly", priority: 0.7 })),
   ];
 }

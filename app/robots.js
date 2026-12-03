@@ -11,12 +11,13 @@ const NO_CRAWL = ["AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "PetalBot", "B
 // Search engines are asked to skip it; share previews still get it. A crawler follows only its own group of rules,
 // so the search engines' group repeats the general ones.
 const SEARCH = ["Googlebot", "Googlebot-Image", "bingbot"];
+// Crawl-delay (3.12.2026): Bing waits 10 s between pages (at most ~8,600 a day); Google ignores it and paces itself.
 const PRIVATE = ["/prijava", "/voz/"];
 export default function robots() {
   return {
     rules: [
       { userAgent: "*", allow: "/", disallow: PRIVATE },
-      { userAgent: SEARCH, allow: "/", disallow: [...PRIVATE, "/train/*/*/opengraph-image"] },
+      { userAgent: SEARCH, allow: "/", disallow: [...PRIVATE, "/train/*/*/opengraph-image"], crawlDelay: 10 },
       { userAgent: NO_CRAWL, disallow: "/" },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
