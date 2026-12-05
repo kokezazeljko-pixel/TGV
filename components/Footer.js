@@ -24,6 +24,7 @@ export default function Footer() {
         </p>
         <span>© {new Date().getFullYear()} {SITE_NAME}</span>
         <span>{t("dataSource")}</span>
+        <Link href={lang === "de" ? "/puenktlichkeit-zuege-europa" : "/train-punctuality-europe"}>{lang === "de" ? "Pünktlichkeit in Europa: Fragen & Antworten" : "Train punctuality in Europe: Q&A"}</Link>
         <Link href="/privacy">{t("privacy")}</Link>
         <a href={`mailto:${CONTACT_EMAIL}`}>{t("contact")}</a>
         <SupportButton className="supportbtn foot-link" />

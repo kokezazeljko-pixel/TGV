@@ -56,6 +56,21 @@ const BEST = [
   ["de", "ICE", "312", "Köln Hbf", "Antwerpen Centraal", 29, 100, 0.7],
 ];
 
+// schema.org data for search engines and AI answers: a report (Article) about a dataset, with the publisher and the date
+const LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Article", headline: TITLE, description: DESC, datePublished: "2026-12-01", inLanguage: "en",
+      url: "https://www.trainpunctuality.com/report/2026-11", author: { "@type": "Organization", name: "Train Punctuality", url: "https://www.trainpunctuality.com" },
+      publisher: { "@type": "Organization", name: "Train Punctuality", url: "https://www.trainpunctuality.com" } },
+    { "@type": "Dataset", name: "Punctuality of long-distance and high-speed trains in Europe, November 2026",
+      description: "Share of trains reaching their last stop at most 5 minutes late, per country and per high-speed brand, from the operators' open data (178,466 trains in 8 countries).",
+      temporalCoverage: "2026-11-01/2026-11-30", spatialCoverage: "Switzerland, Belgium, Luxembourg, Netherlands, Spain, France, Austria, Germany",
+      creator: { "@type": "Organization", name: "Train Punctuality", url: "https://www.trainpunctuality.com" },
+      url: "https://www.trainpunctuality.com/report/2026-11", isAccessibleForFree: true },
+  ],
+};
+
 const fmt = (n) => n.toLocaleString("en-GB");
 const tone = (p) => (p >= 90 ? "s-ok" : p >= 75 ? "s-warn" : "s-bad");
 const Pct = ({ p }) => <span className={`pill ${tone(p)}`}>{p.toFixed(1)}%</span>;
@@ -84,6 +99,7 @@ function Trains({ rows }) {
 export default function NovemberReport() {
   return (
     <article>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(LD) }} />
       <Link href="/" className="back">← Train Punctuality</Link>
       <div className="thead">
         <h1>{TITLE}</h1>
@@ -164,7 +180,7 @@ export default function NovemberReport() {
         <h2 style={{ fontSize: "1.15em", marginTop: 0 }}>How we measure</h2>
         <p>Every long-distance and high-speed train in our data is followed live, all day, from the operators&apos; open data (SNCF, SBB/opentransportdata.swiss, SNCB, NS, CFL, Deutsche Bahn, ÖBB, Renfe). A train is <b>on time</b> when it reaches its <b>last stop at most 5 minutes late</b> – the same rule in every country, so the figures can be compared (the operators&apos; own statistics use 3, 5 or 6 minutes and count different trains). Cancelled trains are counted separately and not in the share on time.</p>
         <p className="small">* Belgium: SNCB publishes only the trains that deviate from the timetable, so trains without a message count as on time. Austria: live data for about a third of the trains only. † Eurostar: Amsterdam – Brussels – Paris/London trains as published in the Dutch data. Netherlands: no live data on 11–13 November. Spain: rail strike on 10–12 November (cancelled trains not in the share on time). Portugal is not in the ranking: we have its timetable but no live data yet.</p>
-        <p className="small">Live delays of every train, station and route: <Link href="/">trainpunctuality.com</Link> · Records of the last 7 days: <Link href="/rekordi">records</Link>. Journalists are welcome to use these figures, citing Train Punctuality.</p>
+        <p className="small">Live delays of every train, station and route: <Link href="/">trainpunctuality.com</Link> · Records of the last 7 days: <Link href="/rekordi">records</Link> · <Link href="/train-punctuality-europe">Questions and answers</Link>. Journalists are welcome to use these figures, citing Train Punctuality.</p>
       </section>
     </article>
   );
