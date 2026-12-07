@@ -9,7 +9,7 @@
 //  6) kako su izgledali podaci uživo JUČE (upozorenja, ne greške – samo se ispišu, i u rezimeu koraka na GitHubu):
 //     voz koji staje na najviše jednoj stanici a nije označen kao otkazan (27.10.2026: ICE 2510 Berlin–Hamburg bio je
 //     otkazan, a na sajtu "na vreme"), i zemlja u kojoj je broj vozova sa podacima uživo pao na manje od pola
-//     nedeljnog proseka (feed ne radi). Zemlja bez ijednog voza sa podacima uživo juče JESTE greška.
+//     broja od istog dana prošle nedelje (feed ne radi). Zemlja bez ijednog voza sa podacima uživo juče JESTE greška.
 // Ako nešto nije u redu, ispisuje tačno šta (zemlja, voz, stanice) i završava sa greškom,
 // pa GitHub pošalje e-mail da je korak "Provera mapa i podataka" pao.
 // Za probu bez baze: TRAINS_FILE=trains.json (niz vozova kao u tabeli trains).
@@ -159,8 +159,10 @@ async function main() {
       console.log(`${c} juče: ${mine.length} vozova, sa podacima uživo ${n} (${Math.round((100 * n) / mine.length)} %), otkazano ${canc}`);
       if (!n) { problems.push(`${c}: juče (${y}) nijedan voz nije dobio podatke uživo – feed verovatno ne radi`); continue; }
       const past = week.map((rows) => live(rows.filter((t) => t.country === c)));
-      const avg = past.reduce((a, b) => a + b, 0) / past.length;
-      if (avg >= 20 && n < avg / 2) warnings.push(`${c}: juče samo ${n} vozova sa podacima uživo, prethodnih 7 dana prosečno ${Math.round(avg)}`);
+      // compared with the same weekday a week earlier (7.12.2026: Luxembourg runs half as many trains on Sundays,
+      // so the 7-day average gave a false warning every Sunday); the average is shown too
+      const avg = past.reduce((a, b) => a + b, 0) / past.length, same = past[past.length - 1];
+      if (same >= 20 && n < same / 2) warnings.push(`${c}: juče samo ${n} vozova sa podacima uživo, isti dan prošle nedelje ${same} (prosek 7 dana ${Math.round(avg)})`);
     }
   } catch (e) { warnings.push(`provera jučerašnjih podataka nije uspela: ${String(e).slice(0, 200)}`); }
   if (warnings.length) {
