@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import StationPageBody from "@/components/StationPageBody";
 import { getServerClient } from "@/lib/supabase";
-import { COUNTRIES, PAGE_LANG, fill } from "@/lib/trainpage";
+import { COUNTRIES, pageMeta } from "@/lib/trainpage";
 import { SP, stationName, stationPageHref } from "@/lib/stationpage";
 import { findStation } from "@/lib/stations-server";
 import { rpcStrict } from "@/lib/rpc";
@@ -32,9 +32,7 @@ export async function generateMetadata({ params }) {
   const st = await load(country, slug);
   if (!st) return { title: "Station not found", robots: { index: false } };
   const v = { s: stationName(st.name) };
-  const local = SP[PAGE_LANG[country]];
-  const title = fill(SP.en.title, v) + (local && local !== SP.en ? ` (${local.kw})` : "");
-  const description = fill(SP.en.desc, v) + (local && local !== SP.en ? " " + fill(local.desc, v) : "");
+  const { title, description } = pageMeta(SP, country, v);
   const url = stationPageHref(country, st.name);
   return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: "website" } };
 }

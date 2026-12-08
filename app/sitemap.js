@@ -40,6 +40,7 @@ export default async function sitemap() {
     { url: `${SITE_URL}/report/2026-11`, lastModified: new Date("2026-12-01"), changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/train-punctuality-europe`, lastModified: new Date("2026-12-05"), changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/puenktlichkeit-zuege-europa`, lastModified: new Date("2026-12-05"), changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}/ponctualite-trains-europe`, lastModified: new Date("2026-12-08"), changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/privacy`, lastModified: new Date("2026-10-03"), changeFrequency: "yearly", priority: 0.3 },
     ...(await trainPages()),
     ...(await routeAddresses()).filter((r) => !NO_LIVE.has(r.country)).map((r) => ({ url: `${SITE_URL}${routePageHref(r.country, r.origin, r.destination)}`, lastModified: weekOf(r.last_day), changeFrequency: "weekly", priority: 0.6 })),

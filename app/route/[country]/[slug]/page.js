@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import RoutePageBody from "@/components/RoutePageBody";
 import { getServerClient } from "@/lib/supabase";
-import { COUNTRIES, PAGE_LANG, fill, shortName } from "@/lib/trainpage";
+import { COUNTRIES, shortName, pageMeta } from "@/lib/trainpage";
 import { RP, routePageHref } from "@/lib/routepage";
 import { findRoute } from "@/lib/routes-server";
 import { stationLinks } from "@/lib/stations-server";
@@ -31,9 +31,7 @@ export async function generateMetadata({ params }) {
   const r = await load(country, slug);
   if (!r) return { title: "Route not found", robots: { index: false } };
   const v = { o: shortName(r.origin), d: shortName(r.destination) };
-  const local = RP[PAGE_LANG[country]];
-  const title = fill(RP.en.title, v) + (local && local !== RP.en ? ` (${local.kw})` : "");
-  const description = fill(RP.en.desc, v) + (local && local !== RP.en ? " " + fill(local.desc, v) : "");
+  const { title, description } = pageMeta(RP, country, v);
   const url = routePageHref(country, r.origin, r.destination);
   return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: "website" } };
 }

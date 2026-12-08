@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import TrainPageBody from "@/components/TrainPageBody";
 import { getServerClient, isConfigured } from "@/lib/supabase";
-import { COUNTRIES, PAGE_LANG, TP, fill, parseTrainSlug, typeSlug, trainPageHref, shortName } from "@/lib/trainpage";
+import { COUNTRIES, TP, parseTrainSlug, typeSlug, trainPageHref, shortName, pageMeta } from "@/lib/trainpage";
 import { stationLinks } from "@/lib/stations-server";
 import { rpcStrict } from "@/lib/rpc";
 
@@ -33,9 +33,7 @@ export async function generateMetadata({ params }) {
   const tr = await load(country, slug);
   if (!tr) return { title: "Train not found", robots: { index: false } };
   const n = `${tr.type} ${tr.number}`, r = `${shortName(tr.origin)} – ${shortName(tr.destination)}`;
-  const local = TP[PAGE_LANG[country]];
-  const title = fill(TP.en.title, { n, r }) + (local && local !== TP.en ? ` (${local.kw})` : "");
-  const description = fill(TP.en.desc, { n, r }) + (local && local !== TP.en ? " " + fill(local.desc, { n, r }) : "");
+  const { title, description } = pageMeta(TP, country, { n, r });
   const url = trainPageHref(country, tr.type, tr.number);
   return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: "website" } };
 }
