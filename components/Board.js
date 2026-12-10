@@ -24,6 +24,7 @@ import { LOCALES } from "@/lib/i18n";
 import TrainMap, { PinShape } from "@/components/TrainMap";
 import Features from "@/components/Features";
 import ReportNews from "@/components/ReportNews";
+import TrainOfWeek from "@/components/TrainOfWeek";
 import { REPORT, RANKING } from "@/lib/faq";
 
 // "Paris-Est" = "Paris Est", "Paris Gare de Lyon Hall 1 - 2" = "Paris Gare de Lyon", but "Lyon Perrache" ≠ "Lyon Part-Dieu"
@@ -332,6 +333,7 @@ export default function Board({ initialTrains, initialCounts, today, loadError }
         </section>
       </section>
       <ReportNews />
+      <TrainOfWeek />
 
       {stats.lastRt && <p className="muted" style={{ margin: "8px 0 0" }}>{t("updatedSrc", ago(stats.lastRt, t, lang), t("source_" + country))}</p>}
       {(loadError || loadErr) && <div className="notice"><b>{t("loadError")}</b> {loadError || loadErr}</div>}

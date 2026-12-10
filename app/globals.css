@@ -773,3 +773,7 @@ section.board .paywall p{color:color-mix(in srgb,var(--board-fg) 75%,transparent
 .foot a:hover{color:var(--board-amber)}
 .foot-ask{flex-basis:100%;margin:0;line-height:1.5;color:var(--board-fg)}
 .foot-ask a{color:var(--board-amber)}
+.rnews.totw{border-color:#d99a1e;background:color-mix(in srgb,#ffc24b 14%,var(--surface))}
+.rnews.totw .rnews-tag{background:#ffc24b;color:#16233f}
+.rnews.totw .rnews-link b{color:#a86a00}
+.hero ~ .rnews{margin:12px 0 0}
