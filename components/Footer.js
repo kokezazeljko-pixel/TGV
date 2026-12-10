@@ -19,8 +19,8 @@ export default function Footer() {
   return (
     <footer className="foot">
       <div className="wrap">
-        <p style={{ flexBasis: "100%", margin: 0, color: "var(--fg)", lineHeight: 1.5 }}>
-          {before} <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "var(--accent)" }}>{CONTACT_EMAIL}</a> {after}
+        <p className="foot-ask">
+          {before} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> {after}
         </p>
         <span>© {new Date().getFullYear()} {SITE_NAME}</span>
         <span>{t("dataSource")}</span>

@@ -10,6 +10,7 @@ import { useSession } from "@/components/useSession";
 import { useLang } from "@/components/LangProvider";
 import Logo from "@/components/Logo";
 import SupportButton from "@/components/Support";
+import { REPORT } from "@/lib/faq";
 
 // Language buttons show the flag of the language's country (English → United Kingdom)
 const LANG_NAMES = { en: "English", de: "Deutsch", fr: "Français", nl: "Nederlands", es: "Español" };
@@ -82,6 +83,14 @@ export default function Header() {
           </div>
           <div className="clock num"><small>{t("clock")}</small>{time}</div>
         </div>
+        {/* main sections (10.12.2026); the first two are places on the home page */}
+        <nav className="topnav" aria-label="Main">
+          <Link href="/#livemap">{t("navMap")}</Link>
+          <Link href="/#board">{t("navBoard")}</Link>
+          <Link href="/rekordi" prefetch={false}>{t("navRecords")}</Link>
+          <Link href={REPORT} prefetch={false}>{t("navReport")}</Link>
+          <Link href={lang === "de" ? "/puenktlichkeit-zuege-europa" : lang === "fr" ? "/ponctualite-trains-europe" : "/train-punctuality-europe"} prefetch={false}>{t("navFaq")}</Link>
+        </nav>
       </div>
     </header>
   );

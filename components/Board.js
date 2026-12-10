@@ -24,6 +24,7 @@ import { LOCALES } from "@/lib/i18n";
 import TrainMap, { PinShape } from "@/components/TrainMap";
 import Features from "@/components/Features";
 import ReportNews from "@/components/ReportNews";
+import { REPORT, RANKING } from "@/lib/faq";
 
 // "Paris-Est" = "Paris Est", "Paris Gare de Lyon Hall 1 - 2" = "Paris Gare de Lyon", but "Lyon Perrache" ≠ "Lyon Part-Dieu"
 const normName = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\bhall\b|\d+/g, " ").replace(/[^a-z]+/g, " ").trim();
@@ -307,21 +308,30 @@ export default function Board({ initialTrains, initialCounts, today, loadError }
 
   return (
     <>
-      <ReportNews />
-      <div className="countries" role="group" aria-label={t("countryGroup")}>
-        {COUNTRIES.map((c) => (
-          <button key={c} type="button" className="countrybtn" aria-pressed={country === c} onClick={() => chooseCountry(c)}>
-            {(c === "all" ? ["eu"] : [c]).map((f) => <span key={f} className={`flag flag-${f}`} aria-hidden="true" />)}{t("country_" + c)}
-          </button>
-        ))}
-      </div>
-
-      <section className="stats" aria-label={t("liveNow")}>
-        <Stat k={t("stTotal")} v={stats.total || "–"} />
-        <Stat k={t("stOntime")} v={stats.running ? stats.onTimePct : "–"} unit={stats.running ? "%" : ""} />
-        <Stat k={t("stAvg")} v={stats.running ? stats.avg.toLocaleString(LOCALES[lang]) : "–"} unit={stats.running ? "min" : ""} />
-        <Stat k={t("stRunning")} v={stats.total ? running.length : "–"} live />
+      {/* home page hero (10.12.2026): the question, a search that filters the list below and the live figures, on the board's navy */}
+      <section className="hero">
+        <p className="hero-live"><span className="hero-dot" aria-hidden="true" />{t("liveNowPill")}</p>
+        <h2 className="hero-title">{t("heroTitle")}</h2>
+        <p className="hero-sub">{t("heroSub")}</p>
+        <form className="hero-search" role="search" onSubmit={(e) => { e.preventDefault(); document.getElementById("board")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("heroPh")} aria-label={t("search")} />
+          <button type="submit">{t("heroFind")}</button>
+        </form>
+        <div className="countries" role="group" aria-label={t("countryGroup")}>
+          {COUNTRIES.map((c) => (
+            <button key={c} type="button" className="countrybtn" aria-pressed={country === c} onClick={() => chooseCountry(c)}>
+              {(c === "all" ? ["eu"] : [c]).map((f) => <span key={f} className={`flag flag-${f}`} aria-hidden="true" />)}{t("country_" + c)}
+            </button>
+          ))}
+        </div>
+        <section className="stats" aria-label={t("liveNow")}>
+          <Stat k={t("stTotal")} v={stats.total || "–"} />
+          <Stat k={t("stOntime")} v={stats.running ? stats.onTimePct : "–"} unit={stats.running ? "%" : ""} />
+          <Stat k={t("stAvg")} v={stats.running ? stats.avg.toLocaleString(LOCALES[lang]) : "–"} unit={stats.running ? "min" : ""} />
+          <Stat k={t("stRunning")} v={stats.total ? running.length : "–"} live />
+        </section>
       </section>
+      <ReportNews />
 
       {stats.lastRt && <p className="muted" style={{ margin: "8px 0 0" }}>{t("updatedSrc", ago(stats.lastRt, t, lang), t("source_" + country))}</p>}
       {(loadError || loadErr) && <div className="notice"><b>{t("loadError")}</b> {loadError || loadErr}</div>}
@@ -371,7 +381,7 @@ export default function Board({ initialTrains, initialCounts, today, loadError }
         {reach && !station && <span className="muted quickhint">{t("reachPick")}</span>}
       </div>
 
-      <section className="mapgrid">
+      <section className="mapgrid" id="livemap">
         <TrainMap
           key={country}
           country={country}
@@ -425,7 +435,7 @@ export default function Board({ initialTrains, initialCounts, today, loadError }
         </label>
         <CountryPicker value={country === "all" ? listCountry : country} locked={country !== "all"} onChange={setListCountry} />
       </div>
-      <section className="board" aria-label={t("hDep")} style={{ marginTop: 10 }}>
+      <section className="board" id="board" aria-label={t("hDep")} style={{ marginTop: 10 }}>
         {!locked && <div className="bhead"><span>{t("hDep")}</span><span>{t("hTrain")}</span><span>{t("hRoute")}</span><span>{t("hStatus")}</span><span style={{ textAlign: "right" }}>{t("hReports")}</span></div>}
         {locked ? (
           <HistoryPaywall signedIn={!!session} onCheck={checkAccess} />
@@ -445,7 +455,30 @@ export default function Board({ initialTrains, initialCounts, today, loadError }
           </>
         )}
       </section>
+      <HomeRanking />
     </>
+  );
+}
+
+// Countries ranked by punctuality in the month of the latest report (lib/faq.js RANKING), with a link to it
+function HomeRanking() {
+  const { t, lang } = useLang();
+  const fmt = (v) => v.toLocaleString(LOCALES[lang] || "en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return (
+    <section className="rankcard" aria-labelledby="rank-h">
+      <h3 id="rank-h">{t("rankTitle")}</h3>
+      <p className="muted">{t("rankSub")}</p>
+      <ol>
+        {RANKING.map(([c, v]) => (
+          <li key={c}>
+            <span className="rk-c">{t("country_" + c)}</span>
+            <span className="rk-b" aria-hidden="true"><span className={v >= 90 ? "g" : v >= 75 ? "m" : "b"} style={{ width: v + "%" }} /></span>
+            <span className="rk-v num">{fmt(v)} %</span>
+          </li>
+        ))}
+      </ol>
+      <Link href={REPORT} prefetch={false}>{t("rankLink")} →</Link>
+    </section>
   );
 }
 
