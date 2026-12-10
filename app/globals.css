@@ -349,7 +349,7 @@ a.primary{display:inline-block;text-decoration:none}
 .mapbox.style-dark #map .rail.casing{stroke:rgba(53,214,255,.18);stroke-width:9}
 .mapbox.style-dark #map .rail.classic{stroke-dasharray:none;stroke-width:1.4}
 .mapbox.style-dark #map .stn{stroke:#9be9ff}
-.mapbox.style-dark #map .trn .glow{display:block;opacity:.28}
+.mapbox.style-dark #map .trn .glow{display:block;opacity:.22}
 .mapbox.style-dark #map .trn.s-ok .glow{fill:var(--ok)} .mapbox.style-dark #map .trn.s-warn .glow{fill:var(--warn)} .mapbox.style-dark #map .trn.s-bad .glow{fill:var(--bad)}
 .mapbox.style-dark #map .trn .nose{stroke:#060b18}
 /* Day (stored as "classic", 10.12.2026): white map, each high-speed line in its own colour, solid grey other lines */

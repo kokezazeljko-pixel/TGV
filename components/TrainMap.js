@@ -21,7 +21,8 @@ const TIER_A = new Set(["Lille", "Strasbourg", "Lyon", "Marseille", "Bordeaux", 
  * sizes that must stay constant on screen use the CSS variables --u (map units per pixel),
  * --sr (station radius) and --ts (train size).
  */
-export const MAP_STYLES = ["classic", "dark"];
+// Night first and by default (10.12.2026); "dark" and "classic" stay the stored names, so a visitor's choice is kept
+export const MAP_STYLES = ["dark", "classic"];
 // How far a map can be zoomed in (big maps further, so a single station can be seen up close)
 const MAX_ZOOM = { all: 24, de: 16, es: 16, fr: 14 };
 const maxZoom = (c) => MAX_ZOOM[c] || 10;
@@ -32,7 +33,7 @@ const SEL_ZOOM = { all: 16, de: 10, es: 10, fr: 9 };
 export default function TrainMap({ country = "fr", trains, onTrainClick, onStationClick, onClearStation, routeHi, onClearRoute, selectedStation, reachBoth, highlight, onRunning, compact, onExpand, onFull, big }) {
   const { t } = useLang();
   // Map look chosen by the visitor (Day / Night; stored as classic / dark), remembered in this browser
-  const [mapStyle, setMapStyle] = useState("classic");
+  const [mapStyle, setMapStyle] = useState("dark");
   useEffect(() => { try { const s = localStorage.getItem("tp-mapstyle"); if (MAP_STYLES.includes(s)) setMapStyle(s); } catch {} }, []);
   const chooseStyle = (s) => { setMapStyle(s); try { localStorage.setItem("tp-mapstyle", s); } catch {} };
   const geo = getGeo(country);
@@ -95,7 +96,9 @@ export default function TrainMap({ country = "fr", trains, onTrainClick, onStati
     const sc = screenMap().s, u = 1 / sc;
     svg.style.setProperty("--u", u.toFixed(4));
     svg.style.setProperty("--sr", (Math.pow(zoom, 0.25) * u).toFixed(4));
-    svg.style.setProperty("--ts", (6.2 * 1.15 * Math.pow(zoom, 0.3) * Math.min(1, Math.sqrt(sc / 0.7)) * u).toFixed(4));
+    // trains are smaller on the whole map, where hundreds of them crowd the lines, and grow to full size by 4× zoom
+    const crowd = Math.min(1, 0.55 + 0.225 * Math.log2(Math.max(1, zoom)));
+    svg.style.setProperty("--ts", (6.2 * 1.15 * Math.pow(zoom, 0.3) * crowd * Math.min(1, Math.sqrt(sc / 0.7)) * u).toFixed(4));
     const all = !!NET.allNames && sc >= 0.45; // small networks (Luxembourg): every station named from the start. Always true/false: classList.toggle(c, undefined) flips the class
     // smaller stations are named only after zooming in: the screen scale alone is not enough on a big screen,
     // in full-screen mode or with the browser zoomed out (the whole map would otherwise be covered in names)
@@ -270,7 +273,7 @@ export default function TrainMap({ country = "fr", trains, onTrainClick, onStati
               <g key={tr.id} transform={`translate(${p.xy[0].toFixed(2)} ${p.xy[1].toFixed(2)})`}>
                 <g className={`trn ${st.dot}`} transform={`rotate(${p.xy[2].toFixed(1)})`} onClick={(e) => { if (d.moved) return; e.stopPropagation(); onTrainClick?.(tr); }}>
                   <title>{`${tr.type} ${tr.number} · ${tr.origin} → ${tr.destination} · ${st.label}`}</title>
-                  <g className="tz"><circle className="hit" r="1.5" /><circle className="glow" r="1.25" /><path className="arrow" d={CAR} /><path className="nose" d={NOSE} /></g>
+                  <g className="tz"><circle className="hit" r="2.4" /><circle className="glow" r="1.05" /><path className="arrow" d={CAR} /><path className="nose" d={NOSE} /></g>
                 </g>
                 {highlight?.id === tr.id && <circle className="ring" r="1" />}
                 <text className="tlabel">{tr.number}</text>
