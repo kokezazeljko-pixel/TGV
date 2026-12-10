@@ -104,6 +104,8 @@ header.top .wrap{padding-block:18px 20px;display:flex;flex-wrap:wrap;align-items
 #map .pos-b{transform:translate(0px, calc(17px * var(--u,1)))}
 #map .trn .arrow{stroke:var(--surface);vector-effect:non-scaling-stroke;stroke-width:1.6;stroke-linejoin:round}
 #map .trn .hit{fill:transparent;stroke:none}
+#map .trn .nose{fill:none;stroke:var(--surface);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
+#map .trn .glow{display:none;pointer-events:none}
 #map .trn.s-ok .arrow{fill:var(--ok)} #map .trn.s-warn .arrow{fill:var(--warn)} #map .trn.s-bad .arrow{fill:var(--bad)}
 #map .trn:hover .arrow{stroke:var(--fg)}
 #map .ring{fill:none;stroke:var(--board-amber);stroke-width:3;vector-effect:non-scaling-stroke;pointer-events:none}
@@ -341,11 +343,29 @@ a.primary{display:inline-block;text-decoration:none}
 .mapbox{--pin:var(--rail-lgv);--pin-edge:#fff}
 .legend{--pin:var(--rail-lgv);--pin-edge:#fff}
 /* Dark: night map, glowing light-blue lines, amber pins (same in light and dark mode) */
-.mapbox.style-dark{--sea:#0a1020;--land:#141d33;--coast:#2a3757;--rail-lgv:#4cc9f0;--rail-classic:#3e5078;--station:#0a1020;--halo:#141d33;--sea-label:#4f6590;--pin:#ffc24b;--pin-edge:#0a1020;
-  --fg:#e6edf8;--surface:#141d33;--line:#2a3757;--muted:#93a1bd;border-color:#1f2a44}
-.mapbox.style-dark #map .rail.casing{stroke:rgba(76,201,240,.16);stroke-width:9}
-.mapbox.style-dark #map .rail.classic{stroke-dasharray:3 3}
-.mapbox.style-dark #map .stn{stroke:#4cc9f0}
+/* Night (stored as "dark", 10.12.2026): deep navy, glowing cyan high-speed lines, trains glow in their delay colour */
+.mapbox.style-dark{--sea:#060b18;--land:#0c1730;--coast:#1c2e57;--rail-lgv:#35d6ff;--rail-classic:#2a3d66;--station:#060b18;--halo:#0c1730;--sea-label:#4f6590;--pin:#ffc24b;--pin-edge:#060b18;
+  --ok:#3ee08f;--warn:#ffb020;--bad:#ff4d6d;--fg:#e6edf8;--surface:#0c1730;--line:#1c2e57;--muted:#93a1bd;border-color:#16264a}
+.mapbox.style-dark #map .rail.casing{stroke:rgba(53,214,255,.18);stroke-width:9}
+.mapbox.style-dark #map .rail.classic{stroke-dasharray:none;stroke-width:1.4}
+.mapbox.style-dark #map .stn{stroke:#9be9ff}
+.mapbox.style-dark #map .trn .glow{display:block;opacity:.28}
+.mapbox.style-dark #map .trn.s-ok .glow{fill:var(--ok)} .mapbox.style-dark #map .trn.s-warn .glow{fill:var(--warn)} .mapbox.style-dark #map .trn.s-bad .glow{fill:var(--bad)}
+.mapbox.style-dark #map .trn .nose{stroke:#060b18}
+/* Day (stored as "classic", 10.12.2026): white map, each high-speed line in its own colour, solid grey other lines */
+.mapbox.style-classic{--sea:#ffffff;--land:#f3f5f8;--coast:#dfe4eb;--rail-classic:#c3c9d3;--station:#ffffff;--halo:#ffffff}
+.mapbox.style-classic #map .rail.casing{stroke:#ffffff;stroke-width:9}
+.mapbox.style-classic #map .rail.classic{stroke-dasharray:none;stroke-width:2}
+.mapbox:not(.routeview).style-classic #map .rail.lgv{stroke-width:4.6}
+.mapbox:not(.routeview).style-classic #map .rail.lgv.c0{stroke:#e4002b}
+.mapbox:not(.routeview).style-classic #map .rail.lgv.c1{stroke:#0072ce}
+.mapbox:not(.routeview).style-classic #map .rail.lgv.c2{stroke:#00a651}
+.mapbox:not(.routeview).style-classic #map .rail.lgv.c3{stroke:#ff8200}
+.mapbox:not(.routeview).style-classic #map .rail.lgv.c4{stroke:#7a3e9d}
+.mapbox:not(.routeview).style-classic #map .rail.lgv.c5{stroke:#00a3ad}
+.mapbox:not(.routeview).style-classic #map .rail.lgv.c6{stroke:#c2185b}
+.mapbox:not(.routeview).style-classic #map .rail.lgv.c7{stroke:#b8860b}
+.mapbox.style-classic #map .stn{stroke:#111111}
 .mapbox.style-dark #map .pin-face{fill:#0a1020}
 .mapbox.style-dark #map .pin-icon{fill:#ffc24b}
 .mapbox.style-dark #map .pin.sel .pin-body{fill:#ffffff}
@@ -385,21 +405,22 @@ a.primary{display:inline-block;text-decoration:none}
 #map .rs.end .rs-time,#map .rs.end .rs-delay{font-size:calc(11.5px * var(--u,1))}
 #map .rs-delay{fill:var(--bad) !important}
 /* Classic → focus: the rest of the network fades to light grey, the route is bold blue */
-.mapbox.routeview.style-classic{--sea:#e8eef5;--land:#fbfcfd}
-.mapbox.routeview.style-classic #map .rail:not(.hl){stroke:#d5dce6;stroke-dasharray:none}
+/* one train's route (train page, a train opened from the list): the Day and Night looks of 10.12.2026 */
+.mapbox.routeview.style-classic{--sea:#ffffff;--land:#f3f5f8}
+.mapbox.routeview.style-classic #map .rail:not(.hl){stroke:#dfe4eb;stroke-dasharray:none}
 .mapbox.routeview.style-classic #map .rail.casing{display:none}
-.mapbox.routeview.style-classic #map .rail.hl{stroke:#1d3d8f;stroke-width:6;opacity:1}
-.mapbox.routeview.style-classic #map .rs-dot{fill:#fff;stroke:#1d3d8f}
-.mapbox.routeview.style-classic #map .rs.passed .rs-dot{fill:#1d3d8f}
-.mapbox.routeview.style-classic #map .rs-lbl{fill:#141a24;stroke:#fbfcfd}
+.mapbox.routeview.style-classic #map .rail.hl{stroke:#0072ce;stroke-width:6;opacity:1}
+.mapbox.routeview.style-classic #map .rs-dot{fill:#fff;stroke:#111111}
+.mapbox.routeview.style-classic #map .rs.passed .rs-dot{fill:#0072ce;stroke:#0072ce}
+.mapbox.routeview.style-classic #map .rs-lbl{fill:#111111;stroke:#ffffff}
 .mapbox.routeview.style-classic #map .rs-time{fill:#5b6575}
 /* Dark → dark focus: glowing light-blue route, amber stops */
-.mapbox.routeview.style-dark #map .rail:not(.hl){stroke:#25314d;stroke-dasharray:none}
+.mapbox.routeview.style-dark #map .rail:not(.hl){stroke:#1a2a4d;stroke-dasharray:none}
 .mapbox.routeview.style-dark #map .rail.casing{display:none}
-.mapbox.routeview.style-dark #map .rail.hl{stroke:#4cc9f0;stroke-width:5;opacity:1;filter:drop-shadow(0 0 4px rgba(76,201,240,.8))}
-.mapbox.routeview.style-dark #map .rs-dot{fill:#0a1020;stroke:#ffc24b}
+.mapbox.routeview.style-dark #map .rail.hl{stroke:#35d6ff;stroke-width:5;opacity:1;filter:drop-shadow(0 0 4px rgba(53,214,255,.8))}
+.mapbox.routeview.style-dark #map .rs-dot{fill:#060b18;stroke:#ffc24b}
 .mapbox.routeview.style-dark #map .rs.passed .rs-dot{fill:#ffc24b}
-.mapbox.routeview.style-dark #map .rs-lbl{fill:#e6edf8;stroke:#141d33}
+.mapbox.routeview.style-dark #map .rs-lbl{fill:#e6edf8;stroke:#0c1730}
 .mapbox.routeview.style-dark #map .rs-time{fill:#ffc24b}
 .mapbox.routeview.style-dark #map .rs-delay{fill:#ff8a93 !important}
 

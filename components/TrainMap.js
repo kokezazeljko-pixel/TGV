@@ -6,7 +6,12 @@ import { reachOnMap, routeOnMap } from "@/lib/reach";
 import { parisNowMin, statusOf, stopMins, serviceMin } from "@/lib/format";
 import { useLang } from "@/components/LangProvider";
 
-const ARROW = "M1.45 0L-0.95 1.05L-0.45 0L-0.95 -1.05Z"; // points right, rotated to the direction of travel
+// A train is a small rounded car with a pointed nose (10.12.2026, was an arrow): it points right and is rotated to
+// the direction of travel; NOSE is the light chevron on its front, so the direction reads even when it is small.
+const CAR = "M-1.0-0.58H0.6Q1.25-0.58 1.32 0Q1.25 0.58 0.6 0.58H-1.0Q-1.22 0.58-1.22 0Q-1.22-0.58-1.0-0.58Z";
+const NOSE = "M0.45-0.34L0.88 0L0.45 0.34";
+// Metro style: each high-speed line in its own colour, like the lines of a metro map
+const LINE_COLOURS = 8;
 const TIER_A = new Set(["Lille", "Strasbourg", "Lyon", "Marseille", "Bordeaux", "Nantes", "Rennes", "Toulouse", "Montpellier", "Nice", "Genève", "Lausanne", "Bern", "Zürich", "Basel", "Lugano", "Antwerpen", "Gent", "Liège", "Rotterdam", "Utrecht", "Eindhoven", "Groningen"]);
 
 /**
@@ -14,7 +19,7 @@ const TIER_A = new Set(["Lille", "Strasbourg", "Lyon", "Marseille", "Bordeaux", 
  * Give it a new `key` when the country changes so it starts fresh.
  * Pan/zoom is applied directly to the SVG (no React re-render while dragging);
  * sizes that must stay constant on screen use the CSS variables --u (map units per pixel),
- * --sr (station radius) and --ts (train arrow size).
+ * --sr (station radius) and --ts (train size).
  */
 export const MAP_STYLES = ["classic", "dark"];
 // How far a map can be zoomed in (big maps further, so a single station can be seen up close)
@@ -26,7 +31,7 @@ const SEL_ZOOM = { all: 16, de: 10, es: 10, fr: 9 };
 // onExpand (route view on the train page): a click on the small map, or the ⛶ button, opens it large; big = shown in that large window
 export default function TrainMap({ country = "fr", trains, onTrainClick, onStationClick, onClearStation, routeHi, onClearRoute, selectedStation, reachBoth, highlight, onRunning, compact, onExpand, onFull, big }) {
   const { t } = useLang();
-  // Map look chosen by the visitor (Classic / Dark), remembered in this browser
+  // Map look chosen by the visitor (Day / Night; stored as classic / dark), remembered in this browser
   const [mapStyle, setMapStyle] = useState("classic");
   useEffect(() => { try { const s = localStorage.getItem("tp-mapstyle"); if (MAP_STYLES.includes(s)) setMapStyle(s); } catch {} }, []);
   const chooseStyle = (s) => { setMapStyle(s); try { localStorage.setItem("tp-mapstyle", s); } catch {} };
@@ -265,7 +270,7 @@ export default function TrainMap({ country = "fr", trains, onTrainClick, onStati
               <g key={tr.id} transform={`translate(${p.xy[0].toFixed(2)} ${p.xy[1].toFixed(2)})`}>
                 <g className={`trn ${st.dot}`} transform={`rotate(${p.xy[2].toFixed(1)})`} onClick={(e) => { if (d.moved) return; e.stopPropagation(); onTrainClick?.(tr); }}>
                   <title>{`${tr.type} ${tr.number} · ${tr.origin} → ${tr.destination} · ${st.label}`}</title>
-                  <g className="tz"><circle className="hit" r="1.5" /><path className="arrow" d={ARROW} /></g>
+                  <g className="tz"><circle className="hit" r="1.5" /><circle className="glow" r="1.25" /><path className="arrow" d={CAR} /><path className="nose" d={NOSE} /></g>
                 </g>
                 {highlight?.id === tr.id && <circle className="ring" r="1" />}
                 <text className="tlabel">{tr.number}</text>
@@ -353,11 +358,20 @@ const BaseMap = memo(function BaseMap({ geo }) {
 const Rails = memo(function Rails({ geo }) {
   const NET = geo.NET;
   const lgv = NET.lines.filter(([type]) => type === "lgv"), classic = NET.lines.filter(([type]) => type === "classic");
+  // colour of each high-speed line (metro style): a piece that ends at an unnamed bend continues the line it joins,
+  // so Paris – Lyon stays one colour across its pieces; every other line gets the next colour
+  const colour = [];
+  let next = 0;
+  lgv.forEach(([, p], i) => {
+    const open = !geo.nodes[p[0]]?.name || !geo.nodes[p[p.length - 1]]?.name;
+    const j = open ? lgv.findIndex(([, q], m) => m < i && q.some((k) => p.includes(k))) : -1;
+    colour[i] = j >= 0 ? colour[j] : next++ % LINE_COLOURS;
+  });
   return (
     <g>
       {lgv.map(([, p], i) => <path key={"c" + i} className="rail casing" d={pathOf(geo, p)} />)}
       {classic.map(([, p], i) => <path key={"k" + i} className="rail classic" d={pathOf(geo, p)} />)}
-      {lgv.map(([, p], i) => <path key={"l" + i} className="rail lgv" d={pathOf(geo, p)} />)}
+      {lgv.map(([, p], i) => <path key={"l" + i} className={"rail lgv c" + colour[i]} d={pathOf(geo, p)} />)}
     </g>
   );
 });
@@ -461,7 +475,7 @@ function StationHits({ geo, selected, onClick }) {
   );
 }
 
-// Station names, drawn above the trains so the arrows never cover them
+// Station names, drawn above the trains so the trains never cover them
 function StationLabels({ geo }) {
   const { stations } = geo;
   const groupLabels = useMemo(() => { const g = {}; for (const n of stations) if (n.group && !g[n.group]) g[n.group] = n; return Object.entries(g); }, [stations]);
