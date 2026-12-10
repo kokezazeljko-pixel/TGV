@@ -45,6 +45,12 @@ export default function TrainPageBody({ tr }) {
           <ShareTrain country={tr.country} type={tr.type} number={tr.number} />
         </div>
       </div>
+      {tr.stopped && (
+        // no run in the last 7 days, but one in the last 30 (app/train/[country]/[slug]/page.js, stopped())
+        <section className="card" style={{ borderLeft: "4px solid var(--warn)", marginTop: 12 }}>
+          <p style={{ margin: 0 }}>{fill(L.stopped, { d: new Date(tr.stopped + "T12:00:00Z").toLocaleDateString(loc, { day: "numeric", month: "long" }) })}</p>
+        </section>
+      )}
       {tr.successor && (
         // this number stopped running and the same departure now runs under another number (lib train_successor)
         <section className="card" style={{ borderLeft: "4px solid var(--warn)", marginTop: 12 }}>
@@ -55,7 +61,7 @@ export default function TrainPageBody({ tr }) {
 
       <div className="cols">
         <div className="col">
-          <TrainLive country={tr.country} type={tr.type} number={tr.number} lang={lang} onTrain={setLive} />
+          {!tr.stopped && <TrainLive country={tr.country} type={tr.type} number={tr.number} lang={lang} onTrain={setLive} />}
 
           {canMap && (
             <section className="card">
@@ -85,7 +91,7 @@ export default function TrainPageBody({ tr }) {
           </section>
         </div>
 
-        <div className="col">
+        {stops.length > 0 && <div className="col">
           <section className="card">
             <h2 style={{ fontSize: "1.15em", marginTop: 0 }}>{L.stops}</h2>
             <p>{fill(L.about, { n, o: shortName(tr.origin), d: shortName(tr.destination), dep: tr.dep, arr: tr.arr, k: stops.length })}</p>
@@ -97,7 +103,7 @@ export default function TrainPageBody({ tr }) {
             </table>
             <p className="muted small">{fill(L.source, { s: SOURCE[tr.country] || "" })}</p>
           </section>
-        </div>
+        </div>}
       </div>
     </>
   );
