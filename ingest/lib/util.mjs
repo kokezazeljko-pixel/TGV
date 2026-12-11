@@ -67,7 +67,10 @@ export function detectSwissType(route = {}) {
 // važi od sredine decembra, pa posle 10. decembra prvo probamo sledeću godinu.
 export async function latestSwissGtfsUrl(todayIso) {
   const [y, m, d] = todayIso.split("-").map(Number);
-  const years = m === 12 && d >= 10 ? [y + 1, y] : [y, y + 1];
+  // Novi švajcarski red vožnje važi od druge nedelje u decembru (2026: 13.12.); paket za iduću godinu
+  // nema vozove pre tog dana, pa ga uzimamo prvog tek od tog dana (ranije: od 10.12., i 11–12.12. ostajao je prazan dan).
+  const sundays = [...Array(14)].map((_, i) => i + 1).filter((day) => new Date(Date.UTC(y, 11, day)).getUTCDay() === 0);
+  const years = m === 12 && d >= sundays[1] ? [y + 1, y] : [y, y + 1];
   const headers = { "User-Agent": "train-punctuality-ingest/1.0" };
   const tried = [];
   for (const year of years) {
