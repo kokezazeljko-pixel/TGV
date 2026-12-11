@@ -10,7 +10,7 @@ import Account from "@/components/Account";
 // Sign-in: Google, email + own password, or a sign-in link by email. Passwords are kept by Supabase Auth
 // (hashed); the site never sees or stores them.
 export default function LoginPage() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const { session, ready } = useSession();
   const [next, setNext] = useState("/");
   const [recovery, setRecovery] = useState(false); // came from a "choose a new password" email
@@ -26,6 +26,12 @@ export default function LoginPage() {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  // remember the site language on the account, so its emails (confirmation, new password, sign-in link) come in it
+  useEffect(() => {
+    if (!session || session.user?.user_metadata?.lang === lang) return;
+    getBrowserClient()?.auth.updateUser({ data: { lang } }).catch(() => {});
+  }, [session, lang]);
+
   if (!isConfigured) return <div className="notice narrow">{t("notConfigured")}</div>;
   if (!ready) return <div className="narrow muted">{t("loading")}</div>;
   if (session && recovery) return <NewPassword onDone={() => setRecovery(false)} />;
@@ -35,7 +41,7 @@ export default function LoginPage() {
 const back = (next, extra = "") => `${window.location.origin}/prijava?next=${encodeURIComponent(next)}${extra}`;
 
 function SignIn({ next }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const sb = getBrowserClient();
   const [tab, setTab] = useState("password"); // password | link
   const [mode, setMode] = useState("in"); // in | up (create account)
@@ -67,7 +73,7 @@ function SignIn({ next }) {
       const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: pw });
       setState({ busy: false, ok: null, err: error ? fail(error) : null });
     } else {
-      const { data, error } = await sb.auth.signUp({ email: email.trim(), password: pw, options: { emailRedirectTo: back(next) } });
+      const { data, error } = await sb.auth.signUp({ email: email.trim(), password: pw, options: { emailRedirectTo: back(next), data: { lang } } });
       if (error) return setState({ busy: false, ok: null, err: fail(error) });
       setState({ busy: false, ok: data.session ? null : t("signUpSent", email.trim()), err: null });
     }
@@ -83,7 +89,7 @@ function SignIn({ next }) {
   async function link(e) {
     e.preventDefault();
     setState({ busy: true, ok: null, err: null });
-    const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: back(next) } });
+    const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: back(next), data: { lang } } });
     setState({ busy: false, ok: error ? null : t("sent", email.trim()), err: error ? fail(error) : null });
   }
 
