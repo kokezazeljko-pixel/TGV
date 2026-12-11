@@ -12,7 +12,7 @@ export const PRIVACY = {
       {
         h: "What we collect",
         list: [
-          "Your email address, only if you sign in. It is used to sign you in (with a link, a password you choose, or Google) and to keep you signed in. It is never shown to other visitors. Passwords are stored only in encrypted (hashed) form by Supabase; we never see them. If you sign in with Google, Google also tells us your name and profile photo; they are shown only if you choose them in “My account”.",
+          "Your email address, only if you sign in. It is used to sign you in (with a link, a password you choose, or Google) and to keep you signed in. It is never shown to other visitors. If you save trains under “My trains”, we also use it to email you delay, cancellation and compensation alerts for those trains; you can switch them off or remove the trains at any time. Passwords are stored only in encrypted (hashed) form by Supabase; we never see them. If you sign in with Google, Google also tells us your name and profile photo; they are shown only if you choose them in “My account”.",
           "The display name you choose. It is shown next to your comments unless you post anonymously.",
           "Optional profile details you add in “My account”: a profile picture (resized to a small square in your browser, so no camera or location data is uploaded), first and last name, a short text about you, your favourite station, home country and favourite train. Other visitors see only the picture next to your comments, and your first and last name only if you turn on “show my name”; the rest is visible only to you. You can change or remove them at any time.",
           "Your comments: the text, the reason or rating you pick, whether you marked yourself as on board, the train and the time of posting.",
@@ -34,6 +34,7 @@ export const PRIVACY = {
         p: ["We use trusted providers that process data on our behalf:"],
         list: [
           "Supabase: database and sign-in. Data is stored in the European Union (Frankfurt, Germany).",
+          "Brevo (France): sends sign-in emails and the alerts for your saved trains. It receives only your email address and the content of those emails.",
           "Vercel: hosting of the website. Vercel may process technical data, such as IP addresses, outside the EU under the European Commission's standard contractual clauses.",
           "Vercel Web Analytics: counts page visits so we know how many people use the site (pages viewed, country, device type, the site you came from). It uses no cookies, does not store your IP address and does not build a profile of you; we only see totals.",
           "GitHub: runs the scripts that fetch train data from SNCF, opentransportdata.swiss, SNCB, OVapi (Netherlands) and data.public.lu (Luxembourg). These scripts do not handle any visitor data.",
@@ -71,7 +72,7 @@ export const PRIVACY = {
       {
         h: "Welche Daten wir erheben",
         list: [
-          "Ihre E-Mail-Adresse, nur wenn Sie sich anmelden. Sie dient der Anmeldung (per Link, mit einem selbst gewählten Passwort oder mit Google) und dazu, Sie angemeldet zu halten. Sie wird anderen Besuchern nie angezeigt. Passwörter speichert Supabase nur verschlüsselt (gehasht); wir sehen sie nie. Bei der Anmeldung mit Google erhalten wir von Google auch Ihren Namen und Ihr Profilfoto; diese werden nur angezeigt, wenn Sie sie unter „Mein Konto“ wählen.",
+          "Ihre E-Mail-Adresse, nur wenn Sie sich anmelden. Sie dient der Anmeldung (per Link, mit einem selbst gewählten Passwort oder mit Google) und dazu, Sie angemeldet zu halten. Sie wird anderen Besuchern nie angezeigt. Wenn Sie unter „Meine Züge“ Züge speichern, schicken wir Ihnen dafür auch E-Mails zu Verspätungen, Ausfällen und Entschädigungen; Sie können sie jederzeit abschalten oder die Züge entfernen. Passwörter speichert Supabase nur verschlüsselt (gehasht); wir sehen sie nie. Bei der Anmeldung mit Google erhalten wir von Google auch Ihren Namen und Ihr Profilfoto; diese werden nur angezeigt, wenn Sie sie unter „Mein Konto“ wählen.",
           "Den Anzeigenamen, den Sie wählen. Er erscheint neben Ihren Kommentaren, außer Sie posten anonym.",
           "Freiwillige Profilangaben unter „Mein Konto“: ein Profilbild (im Browser auf ein kleines Quadrat verkleinert, ohne Kamera- oder Standortdaten), Vor- und Nachname, ein kurzer Text über Sie, Lieblingsbahnhof, Heimatland und Lieblingszug. Andere Besucher sehen bei Ihren Kommentaren nur das Bild und Vor- und Nachnamen nur, wenn Sie „Namen zeigen“ einschalten; der Rest ist nur für Sie sichtbar. Sie können alles jederzeit ändern oder löschen.",
           "Ihre Kommentare: den Text, den gewählten Grund oder die Bewertung, ob Sie sich als „an Bord“ markiert haben, den Zug und den Zeitpunkt.",
@@ -93,6 +94,7 @@ export const PRIVACY = {
         p: ["Wir nutzen vertrauenswürdige Anbieter, die Daten in unserem Auftrag verarbeiten:"],
         list: [
           "Supabase: Datenbank und Anmeldung. Die Daten werden in der Europäischen Union gespeichert (Frankfurt, Deutschland).",
+          "Brevo (Frankreich): versendet Anmelde-E-Mails und die Hinweise zu Ihren gespeicherten Zügen. Brevo erhält nur Ihre E-Mail-Adresse und den Inhalt dieser E-Mails.",
           "Vercel: Hosting der Website. Vercel kann technische Daten wie IP-Adressen auf Grundlage der Standardvertragsklauseln der Europäischen Kommission außerhalb der EU verarbeiten.",
           "Vercel Web Analytics: zählt Seitenaufrufe, damit wir wissen, wie viele Menschen die Website nutzen (besuchte Seiten, Land, Gerätetyp, vorherige Website). Es verwendet keine Cookies, speichert Ihre IP-Adresse nicht und erstellt kein Profil von Ihnen; wir sehen nur Gesamtzahlen.",
           "GitHub: führt die Skripte aus, die Zugdaten von SNCF, opentransportdata.swiss, SNCB, OVapi (Niederlande) und data.public.lu (Luxemburg) abrufen. Diese Skripte verarbeiten keine Besucherdaten.",
@@ -127,7 +129,7 @@ export const PRIVACY = {
       {
         h: "Données collectées",
         list: [
-          "Votre adresse e-mail, uniquement si vous vous connectez. Elle sert à vous connecter (par lien, avec un mot de passe que vous choisissez ou avec Google) et à garder votre session ouverte. Elle n’est jamais affichée aux autres visiteurs. Les mots de passe sont conservés par Supabase uniquement sous forme chiffrée (hachée) ; nous ne les voyons jamais. Avec Google, Google nous transmet aussi votre nom et votre photo de profil ; ils ne sont affichés que si vous les choisissez dans « Mon compte ».",
+          "Votre adresse e-mail, uniquement si vous vous connectez. Elle sert à vous connecter (par lien, avec un mot de passe que vous choisissez ou avec Google) et à garder votre session ouverte. Elle n’est jamais affichée aux autres visiteurs. Si vous enregistrez des trains dans « Mes trains », nous l’utilisons aussi pour vous envoyer des alertes de retard, de suppression et de compensation pour ces trains ; vous pouvez les désactiver ou retirer les trains à tout moment. Les mots de passe sont conservés par Supabase uniquement sous forme chiffrée (hachée) ; nous ne les voyons jamais. Avec Google, Google nous transmet aussi votre nom et votre photo de profil ; ils ne sont affichés que si vous les choisissez dans « Mon compte ».",
           "Le nom d’affichage que vous choisissez. Il apparaît à côté de vos commentaires, sauf si vous publiez anonymement.",
           "Les informations facultatives ajoutées dans « Mon compte » : une photo de profil (réduite en petit carré dans votre navigateur, sans données d’appareil photo ni de localisation), prénom et nom, un court texte, votre gare préférée, votre pays et votre train préféré. Les autres visiteurs ne voient que la photo à côté de vos commentaires, et vos prénom et nom seulement si vous activez « afficher mon nom » ; le reste n’est visible que par vous. Vous pouvez les modifier ou les supprimer à tout moment.",
           "Vos commentaires : le texte, le motif ou la note choisis, l’indication « à bord », le train et l’heure de publication.",
@@ -149,6 +151,7 @@ export const PRIVACY = {
         p: ["Nous faisons appel à des prestataires de confiance qui traitent des données pour notre compte :"],
         list: [
           "Supabase : base de données et connexion. Les données sont stockées dans l’Union européenne (Francfort, Allemagne).",
+          "Brevo (France) : envoie les e-mails de connexion et les alertes pour vos trains enregistrés. Brevo reçoit uniquement votre adresse e-mail et le contenu de ces e-mails.",
           "Vercel : hébergement du site. Vercel peut traiter des données techniques, comme les adresses IP, hors de l’UE, sous couvert des clauses contractuelles types de la Commission européenne.",
           "Vercel Web Analytics : compte les visites pour savoir combien de personnes utilisent le site (pages vues, pays, type d’appareil, site de provenance). Sans cookies, sans enregistrer votre adresse IP et sans créer de profil ; nous ne voyons que des totaux.",
           "GitHub : exécute les scripts qui récupèrent les données SNCF, opentransportdata.swiss, SNCB, OVapi (Pays-Bas) et data.public.lu (Luxembourg). Ces scripts ne traitent aucune donnée des visiteurs.",
@@ -183,7 +186,7 @@ export const PRIVACY = {
       {
         h: "Wat we verzamelen",
         list: [
-          "Je e-mailadres, alleen als je je aanmeldt. Het wordt gebruikt om je aan te melden (met een link, een zelfgekozen wachtwoord of Google) en je aangemeld te houden. Het wordt nooit aan andere bezoekers getoond. Wachtwoorden bewaart Supabase alleen versleuteld (gehasht); wij zien ze nooit. Meld je je aan met Google, dan krijgen we van Google ook je naam en profielfoto; die worden alleen getoond als je ze kiest in „Mijn account”.",
+          "Je e-mailadres, alleen als je je aanmeldt. Het wordt gebruikt om je aan te melden (met een link, een zelfgekozen wachtwoord of Google) en je aangemeld te houden. Het wordt nooit aan andere bezoekers getoond. Sla je treinen op onder „Mijn treinen”, dan gebruiken we het ook om je e-mails over vertragingen, uitval en compensatie voor die treinen te sturen; je kunt ze altijd uitzetten of de treinen verwijderen. Wachtwoorden bewaart Supabase alleen versleuteld (gehasht); wij zien ze nooit. Meld je je aan met Google, dan krijgen we van Google ook je naam en profielfoto; die worden alleen getoond als je ze kiest in „Mijn account”.",
           "De weergavenaam die je kiest. Die staat naast je reacties, tenzij je anoniem plaatst.",
           "Optionele profielgegevens in „Mijn account”: een profielfoto (in je browser verkleind tot een klein vierkant, zonder camera- of locatiegegevens), voor- en achternaam, een korte tekst over jezelf, je favoriete station, thuisland en favoriete trein. Andere bezoekers zien naast je reacties alleen de foto, en je voor- en achternaam alleen als je „mijn naam tonen” aanzet; de rest zie alleen jij. Je kunt alles op elk moment wijzigen of verwijderen.",
           "Je reacties: de tekst, de reden of score die je kiest, of je aangaf aan boord te zijn, de trein en het tijdstip van plaatsen.",
@@ -205,6 +208,7 @@ export const PRIVACY = {
         p: ["We werken met betrouwbare dienstverleners die gegevens in onze opdracht verwerken:"],
         list: [
           "Supabase: database en aanmelden. De gegevens worden in de Europese Unie opgeslagen (Frankfurt, Duitsland).",
+          "Brevo (Frankrijk): verstuurt aanmeldmails en de meldingen voor je opgeslagen treinen. Brevo krijgt alleen je e-mailadres en de inhoud van die e-mails.",
           "Vercel: hosting van de website. Vercel kan technische gegevens, zoals IP-adressen, buiten de EU verwerken op basis van de standaardcontractbepalingen van de Europese Commissie.",
           "Vercel Web Analytics: telt paginabezoeken zodat we weten hoeveel mensen de site gebruiken (bekeken pagina's, land, soort toestel, de site waar je vandaan kwam). Het gebruikt geen cookies, bewaart je IP-adres niet en maakt geen profiel van je; we zien alleen totalen.",
           "GitHub: voert de scripts uit die treingegevens ophalen bij SNCF, opentransportdata.swiss, NMBS, OVapi (Nederland) en data.public.lu (Luxemburg). Die scripts verwerken geen gegevens van bezoekers.",
@@ -242,7 +246,7 @@ export const PRIVACY = {
       {
         h: "Qué datos recogemos",
         list: [
-          "Tu dirección de correo, solo si inicias sesión. Se usa para iniciar sesión (con un enlace, una contraseña que elijas o Google) y para mantener la sesión abierta. Nunca se muestra a otros visitantes. Supabase guarda las contraseñas solo cifradas (hash); nosotros nunca las vemos. Si inicias sesión con Google, Google también nos comunica tu nombre y tu foto de perfil; solo se muestran si los eliges en «Mi cuenta».",
+          "Tu dirección de correo, solo si inicias sesión. Se usa para iniciar sesión (con un enlace, una contraseña que elijas o Google) y para mantener la sesión abierta. Nunca se muestra a otros visitantes. Si guardas trenes en «Mis trenes», también lo usamos para enviarte avisos de retrasos, cancelaciones y compensaciones de esos trenes; puedes desactivarlos o quitar los trenes cuando quieras. Supabase guarda las contraseñas solo cifradas (hash); nosotros nunca las vemos. Si inicias sesión con Google, Google también nos comunica tu nombre y tu foto de perfil; solo se muestran si los eliges en «Mi cuenta».",
           "El nombre que elijas. Se muestra junto a tus comentarios, salvo que publiques de forma anónima.",
           "Datos de perfil opcionales que añadas en «Mi cuenta»: una foto de perfil (reducida a un pequeño cuadrado en tu navegador, así que no se suben datos de la cámara ni de ubicación), nombre y apellido, un texto breve sobre ti, tu estación favorita, tu país y tu tren favorito. Los demás visitantes solo ven la foto junto a tus comentarios, y tu nombre y apellido solo si activas «mostrar mi nombre»; el resto solo lo ves tú. Puedes cambiarlos o borrarlos cuando quieras.",
           "Tus comentarios: el texto, el motivo o la valoración que elijas, si indicaste que ibas a bordo, el tren y la hora de publicación.",
@@ -264,6 +268,7 @@ export const PRIVACY = {
         p: ["Trabajamos con proveedores de confianza que tratan datos por cuenta nuestra:"],
         list: [
           "Supabase: base de datos e inicio de sesión. Los datos se guardan en la Unión Europea (Fráncfort, Alemania). Supabase también descarga los horarios y retrasos de los trenes alemanes y españoles y los horarios portugueses.",
+          "Brevo (Francia): envía los correos de inicio de sesión y los avisos de tus trenes guardados. Brevo solo recibe tu dirección de correo y el contenido de esos correos.",
           "Vercel: alojamiento de la web. Vercel puede tratar datos técnicos, como direcciones IP, fuera de la UE según las cláusulas contractuales tipo de la Comisión Europea.",
           "Vercel Web Analytics: cuenta las visitas para saber cuántas personas usan la web (páginas vistas, país, tipo de dispositivo, la web de la que vienes). No usa cookies, no guarda tu dirección IP y no crea un perfil tuyo; solo vemos totales.",
           "GitHub: ejecuta los scripts que descargan los datos de trenes de SNCF, opentransportdata.swiss, SNCB, OVapi (Países Bajos) y data.public.lu (Luxemburgo). Estos scripts no tratan datos de los visitantes.",

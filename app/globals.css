@@ -777,3 +777,15 @@ section.board .paywall p{color:color-mix(in srgb,var(--board-fg) 75%,transparent
 .rnews.totw .rnews-tag{background:#ffc24b;color:#16233f}
 .rnews.totw .rnews-link b{color:#a86a00}
 .hero ~ .rnews{margin:12px 0 0}
+
+/* My trains: save button on train pages and the list on the account page */
+.savetrain{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:8px 0 2px}
+.savetrain button{padding:7px 14px}
+.savetrain .muted{max-width:420px}
+.mytrains{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.mytrains li{padding-bottom:10px;border-bottom:1px solid var(--line, #e5e9f0)}
+.mytrains li:last-child{border-bottom:0;padding-bottom:0}
+.mytrains .frow{justify-content:flex-start;margin-top:6px;gap:8px 16px}
+.mytrains select{font:inherit;padding:2px 4px}
+.mytrains .check{align-items:center}
+.mytrains .check input{margin-top:0}

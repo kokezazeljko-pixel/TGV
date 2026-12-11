@@ -7,6 +7,7 @@ import { useLang } from "@/components/LangProvider";
 import { Avatar, PRESETS, avatarOf, PROFILE_FIELDS } from "@/components/Avatar";
 import { LOCALES } from "@/lib/i18n";
 import { KOFI_URL } from "@/lib/site";
+import MyTrains from "@/components/MyTrains";
 
 const BUCKET_URL = "/storage/v1/object/public/avatars/";
 const LEVELS = [[0, "lvl0"], [1, "lvl1"], [10, "lvl2"], [50, "lvl3"], [200, "lvl4"]]; // reports needed -> title
@@ -225,6 +226,8 @@ export default function Account({ session, next, SetPassword }) {
         </div>
 
         <div className="stack">
+          <MyTrains uid={uid} />
+
           {/* activity */}
           <section className="card stack">
             <h3>{t("statsTitle")}</h3>
