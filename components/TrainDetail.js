@@ -13,6 +13,7 @@ import { getGeo } from "@/lib/geo";
 import { fetchAlertsForTrain } from "@/lib/queries";
 import { TP, trainPageHref } from "@/lib/trainpage";
 import ShareTrain from "@/components/ShareTrain";
+import SaveTrain from "@/components/SaveTrain";
 
 // The train's own country map, or all countries together when the trip leaves that country and the
 // all-countries map can place more of its stops (Roma–Salzburg: only the Austrian part is on any map, so the Austrian map)
@@ -175,6 +176,7 @@ export default function TrainDetail({ initialTrain }) {
           <p>{train.origin} → {train.destination} · {t("departsArrives", train.dep, train.arr)}</p>
           {/^\d+$/.test(train.number || "") && <p className="small"><Link href={trainPageHref(train.country || "fr", train.type, train.number)} prefetch={false}>{(TP[lang] || TP.en).trainPage}</Link></p>}
           <ShareTrain country={train.country} type={train.type} number={train.number} />
+          {train.number && <SaveTrain tr={{ country: train.country || "fr", type: train.type, number: train.number, origin: train.origin, destination: train.destination, dep: train.dep }} />}
         </div>
       </div>
 
