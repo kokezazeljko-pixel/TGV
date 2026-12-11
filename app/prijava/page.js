@@ -38,7 +38,8 @@ export default function LoginPage() {
   return session ? <Account session={session} next={next} SetPassword={SetPassword} /> : <SignIn next={next} />;
 }
 
-const back = (next, extra = "") => `${window.location.origin}/prijava?next=${encodeURIComponent(next)}${extra}`;
+// utm_*: Vercel Analytics shows visits from the account emails (confirmation, new password, sign-in link) under "UTM Parameters"
+const back = (next, extra = "") => `${window.location.origin}/prijava?next=${encodeURIComponent(next)}${extra}&utm_source=account&utm_medium=email`;
 
 function SignIn({ next }) {
   const { t, lang } = useLang();

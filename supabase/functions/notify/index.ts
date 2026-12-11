@@ -65,19 +65,21 @@ const T: Record<string, { delay: Txt; cancel: Txt; refund: Txt; foot: string; ma
 
 function mail(r: Row) {
   const L = T[r.lang] || T.en, X = (L as any)[r.kind] as Txt, n = `${r.type} ${r.number}`;
-  const page = `${SITE}/train/${r.country}/${typeSlug(r.type)}-${r.number}`;
+  // utm_*: Vercel Analytics shows visits from these emails under "UTM Parameters"
+  const utm = `utm_source=alert&utm_medium=email&utm_campaign=${r.kind}`;
+  const page = `${SITE}/train/${r.country}/${typeSlug(r.type)}-${r.number}?${utm}`;
   const href = r.kind === "refund" ? (CLAIM[r.country] || EU) : page;
   const html = `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#eef2f7">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef2f7;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:12px;overflow:hidden;font-family:Arial,Helvetica,sans-serif">
-<tr><td style="background:#0c1730;padding:18px 28px"><a href="${SITE}" style="font-size:18px;font-weight:bold;color:#ffffff;text-decoration:none"><img src="${SITE}/icon-192.png" width="32" height="32" alt="" style="vertical-align:middle;border:0;border-radius:7px">&nbsp; <span style="vertical-align:middle">Train <span style="color:#35d6ff">Punctuality</span></span></a></td></tr>
+<tr><td style="background:#0c1730;padding:18px 28px"><a href="${SITE}/?${utm}" style="font-size:18px;font-weight:bold;color:#ffffff;text-decoration:none"><img src="${SITE}/icon-192.png" width="32" height="32" alt="" style="vertical-align:middle;border:0;border-radius:7px">&nbsp; <span style="vertical-align:middle">Train <span style="color:#35d6ff">Punctuality</span></span></a></td></tr>
 <tr><td style="padding:28px">
 <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;color:#0c1730">${esc(X.head(n, r.delay))}</h1>
 <p style="margin:0 0 24px;font-size:16px;line-height:1.5;color:#33415c">${esc(X.body(r))}</p>
 <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:8px;background:${r.kind === "delay" ? "#1d4ed8" : r.kind === "cancel" ? "#c2410c" : "#15803d"}"><a href="${href}" style="display:inline-block;padding:13px 26px;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px">${esc(X.btn)}</a></td></tr></table>
 ${r.kind === "refund" ? `<p style="margin:20px 0 0;font-size:13px;color:#6b7a90"><a href="${page}" style="color:#6b7a90">${esc(n)} – trainpunctuality.com</a></p>` : ""}
 </td></tr>
-<tr><td style="padding:16px 28px;background:#f5f7fa;font-size:12px;line-height:1.6;color:#8a97ab">${esc(L.foot)} · <a href="${SITE}/prijava" style="color:#8a97ab">${esc(L.manage)}</a></td></tr>
+<tr><td style="padding:16px 28px;background:#f5f7fa;font-size:12px;line-height:1.6;color:#8a97ab">${esc(L.foot)} · <a href="${SITE}/prijava?${utm}" style="color:#8a97ab">${esc(L.manage)}</a></td></tr>
 </table></td></tr></table></body></html>`;
   return { subject: X.subj(n, r.delay), html };
 }
