@@ -400,16 +400,32 @@ async function tt(path) {
   return res.text();
 }
 var json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+var GTFS_URL = AT_GTFS_URL;
+function gtfsCandidates(now = new Date) {
+  const [y, m, d] = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Vienna", year: "numeric", month: "2-digit", day: "2-digit" }).format(now).split("-").map(Number);
+  const sundays = [...Array(14)].map((_, i) => i + 1).filter((day) => new Date(Date.UTC(y, 11, day)).getUTCDay() === 0);
+  const years = m === 12 && d >= sundays[1] ? [y + 1, y] : [y, y + 1];
+  return years.map((yr) => AT_GTFS_URL.replace(/\d{4}(?=\.zip$)/, String(yr)));
+}
 async function range(a, b) {
-  const r = await fetch(AT_GTFS_URL, { headers: { ...UA, Range: `bytes=${a}-${b}` } });
+  const r = await fetch(GTFS_URL, { headers: { ...UA, Range: `bytes=${a}-${b}` } });
   if (r.status !== 206)
     throw new Error(`ÖBB GTFS range -> ${r.status}`);
   return new Uint8Array(await r.arrayBuffer());
 }
 async function zipDir() {
-  const h = await fetch(AT_GTFS_URL, { method: "HEAD", headers: UA });
-  if (!h.ok)
-    throw new Error(`ÖBB GTFS -> ${h.status} (new timetable year? see AT_GTFS_URL)`);
+  let h = null;
+  const tried = [];
+  for (const url of gtfsCandidates()) {
+    h = await fetch(url, { method: "HEAD", headers: UA });
+    tried.push(`${url.split("/").pop()} -> ${h.status}`);
+    if (h.ok) {
+      GTFS_URL = url;
+      break;
+    }
+  }
+  if (!h?.ok)
+    throw new Error(`ÖBB GTFS: ${tried.join(", ")}`);
   const size = Number(h.headers.get("content-length"));
   const tail = await range(Math.max(0, size - 65536), size - 1), dv = new DataView(tail.buffer);
   let e = -1;
@@ -437,7 +453,7 @@ async function readCsv(files, name, keep = null) {
     return [];
   const head = await range(f.off, f.off + 29), hv = new DataView(head.buffer);
   const start = f.off + 30 + hv.getUint16(26, true) + hv.getUint16(28, true);
-  const r = await fetch(AT_GTFS_URL, { headers: { ...UA, Range: `bytes=${start}-${start + f.comp - 1}` } });
+  const r = await fetch(GTFS_URL, { headers: { ...UA, Range: `bytes=${start}-${start + f.comp - 1}` } });
   if (r.status !== 206)
     throw new Error(`ÖBB GTFS ${name} -> ${r.status}`);
   const reader = (f.method === 8 ? r.body.pipeThrough(new DecompressionStream("deflate-raw")) : r.body).getReader();
