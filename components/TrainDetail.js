@@ -14,6 +14,8 @@ import { fetchAlertsForTrain } from "@/lib/queries";
 import { TP, trainPageHref } from "@/lib/trainpage";
 import ShareTrain from "@/components/ShareTrain";
 import SaveTrain from "@/components/SaveTrain";
+import CertificateButton from "@/components/CertificateButton";
+import { qualifies, hasArrived } from "@/lib/certificate";
 
 // The train's own country map, or all countries together when the trip leaves that country and the
 // all-countries map can place more of its stops (Roma–Salzburg: only the Austrian part is on any map, so the Austrian map)
@@ -190,6 +192,7 @@ export default function TrainDetail({ initialTrain }) {
                 <div>{train.rt_updated_at ? t("updated", ago(train.rt_checked_at || train.rt_updated_at, t, lang)) : isScheduleOnly(train) ? t("schedShort") : departed === false ? t("notStarted") : t("noReport")}</div>
               </div>
             </div>
+            {departed != null && qualifies(train) && hasArrived(train, serviceMin(train, parisNowMin())) && <CertificateButton train={train} />}
             {isScheduleOnly(train) && <p className="infobox sched small" role="note"><span aria-hidden="true">💬</span> {SCHEDULE_ONLY.has(train.country) ? t("schedTrainAsk", t("country_" + train.country)) : t("schedLineAsk")}</p>}
           </section>
 

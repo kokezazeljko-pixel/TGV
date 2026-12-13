@@ -15,7 +15,7 @@ const NO_CRAWL = ["AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "PetalBot", "B
 // so the search engines' group repeats the general ones.
 const SEARCH = ["Googlebot", "Googlebot-Image", "bingbot"];
 // Crawl-delay (3.12.2026): Bing waits 10 s between pages (at most ~8,600 a day); Google ignores it and paces itself.
-const PRIVATE = ["/prijava", "/voz/"];
+const PRIVATE = ["/prijava", "/voz/", "/certificate/"];
 const OG = "/train/*/*/opengraph-image";
 // Since 6.12.2026 every other crawler skips the share pictures too: after Amazonbot was asked to stay away, Amazon's
 // search crawler (Amzn-SearchBot) loaded ~2,900 train pages and ~2,800 share pictures a day. The pictures only matter

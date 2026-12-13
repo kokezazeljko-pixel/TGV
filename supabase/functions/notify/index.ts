@@ -30,36 +30,36 @@ const EU = "https://europa.eu/youreurope/citizens/travel/passenger-rights/rail/i
 type Row = { user_id: string; email: string; lang: string; train_id: string; kind: string; country: string; type: string; number: string; origin: string; destination: string; dep: string; arr: string; service_date: string; delay: number; threshold: number };
 type Txt = { subj: (n: string, d: number) => string; head: (n: string, d: number) => string; body: (r: Row) => string; btn: string };
 
-const T: Record<string, { delay: Txt; cancel: Txt; refund: Txt; foot: string; manage: string }> = {
+const T: Record<string, { delay: Txt; cancel: Txt; refund: Txt; foot: string; manage: string; cert: string }> = {
   en: {
     delay: { subj: (n, d) => `${n} is running ${d} min late`, head: (n, d) => `${n} is running ${d} minutes late`, body: (r) => `Your saved train ${r.type} ${r.number} ${short(r.origin)} → ${short(r.destination)} (departure ${r.dep}) is currently ${r.delay} minutes late.`, btn: "Follow the train live" },
     cancel: { subj: (n) => `${n} is cancelled today`, head: (n) => `${n} is cancelled today`, body: (r) => `Your saved train ${r.type} ${r.number} ${short(r.origin)} → ${short(r.destination)} (departure ${r.dep}) does not run today, according to the operator's live data.`, btn: "See the train page" },
     refund: { subj: (n, d) => `${n} arrived ${d} min late – you may get money back`, head: (n, d) => `${d} minutes late: you may get money back`, body: (r) => `${r.type} ${r.number} reached ${short(r.destination)} ${r.delay} minutes late. If you travelled on it, the operator usually owes you part of the fare from ${r.threshold} minutes of delay at your destination. Check the conditions and claim here:`, btn: "Claim compensation" },
-    foot: "Live train delays and punctuality across Europe", manage: "Manage your trains and alerts",
+    foot: "Live train delays and punctuality across Europe", manage: "Manage your trains and alerts", cert: "Delay confirmation with the times at every stop (PDF, to attach to your claim)",
   },
   de: {
     delay: { subj: (n, d) => `${n} hat ${d} Min. Verspätung`, head: (n, d) => `${n} hat ${d} Minuten Verspätung`, body: (r) => `Ihr gespeicherter Zug ${r.type} ${r.number} ${short(r.origin)} → ${short(r.destination)} (Abfahrt ${r.dep}) ist zurzeit ${r.delay} Minuten verspätet.`, btn: "Zug live verfolgen" },
     cancel: { subj: (n) => `${n} fällt heute aus`, head: (n) => `${n} fällt heute aus`, body: (r) => `Ihr gespeicherter Zug ${r.type} ${r.number} ${short(r.origin)} → ${short(r.destination)} (Abfahrt ${r.dep}) fährt heute laut Echtzeitdaten des Betreibers nicht.`, btn: "Zur Zugseite" },
     refund: { subj: (n, d) => `${n} kam ${d} Min. zu spät – Geld zurück möglich`, head: (n, d) => `${d} Minuten Verspätung: Geld zurück möglich`, body: (r) => `${r.type} ${r.number} kam ${r.delay} Minuten verspätet in ${short(r.destination)} an. Wenn Sie mitgefahren sind, steht Ihnen meist ab ${r.threshold} Minuten Verspätung am Ziel ein Teil des Fahrpreises zu. Bedingungen prüfen und hier beantragen:`, btn: "Entschädigung beantragen" },
-    foot: "Zugverspätungen live und Pünktlichkeit in Europa", manage: "Ihre Züge und Benachrichtigungen verwalten",
+    foot: "Zugverspätungen live und Pünktlichkeit in Europa", manage: "Ihre Züge und Benachrichtigungen verwalten", cert: "Verspätungsbestätigung mit den Zeiten an jedem Halt (PDF, für Ihren Antrag)",
   },
   fr: {
     delay: { subj: (n, d) => `${n} a ${d} min de retard`, head: (n, d) => `${n} a ${d} minutes de retard`, body: (r) => `Votre train enregistré ${r.type} ${r.number} ${short(r.origin)} → ${short(r.destination)} (départ ${r.dep}) a actuellement ${r.delay} minutes de retard.`, btn: "Suivre le train en direct" },
     cancel: { subj: (n) => `${n} est supprimé aujourd’hui`, head: (n) => `${n} est supprimé aujourd’hui`, body: (r) => `Votre train enregistré ${r.type} ${r.number} ${short(r.origin)} → ${short(r.destination)} (départ ${r.dep}) ne circule pas aujourd’hui, selon les données en direct de l’opérateur.`, btn: "Voir la page du train" },
     refund: { subj: (n, d) => `${n} est arrivé avec ${d} min de retard – remboursement possible`, head: (n, d) => `${d} minutes de retard : remboursement possible`, body: (r) => `${r.type} ${r.number} est arrivé à ${short(r.destination)} avec ${r.delay} minutes de retard. Si vous étiez à bord, l’opérateur vous doit en général une partie du billet à partir de ${r.threshold} minutes de retard à destination. Conditions et demande ici :`, btn: "Demander une compensation" },
-    foot: "Retards de trains en direct et ponctualité en Europe", manage: "Gérer vos trains et alertes",
+    foot: "Retards de trains en direct et ponctualité en Europe", manage: "Gérer vos trains et alertes", cert: "Attestation de retard avec les horaires à chaque arrêt (PDF, à joindre à votre demande)",
   },
   nl: {
     delay: { subj: (n, d) => `${n} heeft ${d} min vertraging`, head: (n, d) => `${n} heeft ${d} minuten vertraging`, body: (r) => `Je opgeslagen trein ${r.type} ${r.number} ${short(r.origin)} → ${short(r.destination)} (vertrek ${r.dep}) heeft nu ${r.delay} minuten vertraging.`, btn: "Volg de trein live" },
     cancel: { subj: (n) => `${n} rijdt vandaag niet`, head: (n) => `${n} rijdt vandaag niet`, body: (r) => `Je opgeslagen trein ${r.type} ${r.number} ${short(r.origin)} → ${short(r.destination)} (vertrek ${r.dep}) rijdt vandaag niet, volgens de live gegevens van de vervoerder.`, btn: "Bekijk de treinpagina" },
     refund: { subj: (n, d) => `${n} kwam ${d} min te laat – mogelijk geld terug`, head: (n, d) => `${d} minuten vertraging: mogelijk geld terug`, body: (r) => `${r.type} ${r.number} kwam ${r.delay} minuten te laat aan in ${short(r.destination)}. Reisde je mee, dan heb je meestal vanaf ${r.threshold} minuten vertraging op je bestemming recht op een deel van je ticketprijs. Voorwaarden en aanvraag:`, btn: "Compensatie aanvragen" },
-    foot: "Live treinvertragingen en stiptheid in Europa", manage: "Beheer je treinen en meldingen",
+    foot: "Live treinvertragingen en stiptheid in Europa", manage: "Beheer je treinen en meldingen", cert: "Vertragingsbewijs met de tijden op elke halte (PDF, voor je aanvraag)",
   },
   es: {
     delay: { subj: (n, d) => `${n} lleva ${d} min de retraso`, head: (n, d) => `${n} lleva ${d} minutos de retraso`, body: (r) => `Tu tren guardado ${r.type} ${r.number} ${short(r.origin)} → ${short(r.destination)} (salida ${r.dep}) lleva ahora ${r.delay} minutos de retraso.`, btn: "Seguir el tren en directo" },
     cancel: { subj: (n) => `${n} está cancelado hoy`, head: (n) => `${n} está cancelado hoy`, body: (r) => `Tu tren guardado ${r.type} ${r.number} ${short(r.origin)} → ${short(r.destination)} (salida ${r.dep}) no circula hoy, según los datos en directo del operador.`, btn: "Ver la página del tren" },
     refund: { subj: (n, d) => `${n} llegó con ${d} min de retraso – puedes recuperar dinero`, head: (n, d) => `${d} minutos de retraso: puedes recuperar dinero`, body: (r) => `${r.type} ${r.number} llegó a ${short(r.destination)} con ${r.delay} minutos de retraso. Si viajabas en él, el operador suele devolverte parte del billete a partir de ${r.threshold} minutos de retraso en tu destino. Condiciones y solicitud:`, btn: "Pedir la compensación" },
-    foot: "Retrasos de trenes en directo y puntualidad en Europa", manage: "Gestionar tus trenes y avisos",
+    foot: "Retrasos de trenes en directo y puntualidad en Europa", manage: "Gestionar tus trenes y avisos", cert: "Justificante de retraso con las horas en cada parada (PDF, para tu reclamación)",
   },
 };
 
@@ -77,7 +77,7 @@ function mail(r: Row) {
 <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;color:#0c1730">${esc(X.head(n, r.delay))}</h1>
 <p style="margin:0 0 24px;font-size:16px;line-height:1.5;color:#33415c">${esc(X.body(r))}</p>
 <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:8px;background:${r.kind === "delay" ? "#1d4ed8" : r.kind === "cancel" ? "#c2410c" : "#15803d"}"><a href="${href}" style="display:inline-block;padding:13px 26px;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px">${esc(X.btn)}</a></td></tr></table>
-${r.kind === "refund" ? `<p style="margin:20px 0 0;font-size:13px;color:#6b7a90"><a href="${page}" style="color:#6b7a90">${esc(n)} – trainpunctuality.com</a></p>` : ""}
+${r.kind === "refund" ? `<p style="margin:20px 0 0;font-size:15px;line-height:1.5"><a href="${SITE}/certificate/${encodeURIComponent(r.train_id)}?${utm}" style="color:#1d4ed8;font-weight:bold">📄 ${esc(L.cert)}</a></p><p style="margin:12px 0 0;font-size:13px;color:#6b7a90"><a href="${page}" style="color:#6b7a90">${esc(n)} – trainpunctuality.com</a></p>` : ""}
 </td></tr>
 <tr><td style="padding:16px 28px;background:#f5f7fa;font-size:12px;line-height:1.6;color:#8a97ab">${esc(L.foot)} · <a href="${SITE}/prijava?${utm}" style="color:#8a97ab">${esc(L.manage)}</a></td></tr>
 </table></td></tr></table></body></html>`;
