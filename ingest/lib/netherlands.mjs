@@ -10,9 +10,12 @@ export const NL_HEADERS = { "User-Agent": "TrainPunctuality/1.0 (+https://www.tr
 // The feed renamed them in November 2026 (IFF:NS -> NS, IFF:NS_INT -> NSI, IFF:BLAUWNET_K -> BN): both are kept.
 const NL_AGENCIES = new Set(["IFF:NS", "IFF:NS_INT", "IFF:EU_SLEEPER", "IFF:BLAUWNET_K", "NS", "NSI", "BN"]);
 // routes.txt route_short_name -> train type on the site (Sprinter, buses, metro replacements are left out)
+// From the 2027 timetable (13.12.2026) NS names most routes by line number ("IC14", "ICD18", "S41") instead of "Intercity".
 const NL_CATS = [
   [/^intercity direct$/i, "ICD"],
+  [/^ICD\s?\d+$/i, "ICD"],
   [/^intercity\b/i, "IC"],
+  [/^IC\s?\d+$/i, "IC"],
   [/^ice$/i, "ICE"],
   [/^eurostar$/i, "Eurostar"],
   [/^eurocity direct$/i, "ECD"],
