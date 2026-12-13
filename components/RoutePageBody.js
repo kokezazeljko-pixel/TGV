@@ -33,6 +33,8 @@ export default function RoutePageBody({ r }) {
         </div>
       </div>
 
+      {r.stopped && <p className="infobox small" role="note">{fill(L.stopped, { d: new Date(r.stopped + "T12:00:00Z").toLocaleDateString(loc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) })}</p>}
+
       <div className="cols">
         <div className="col">
           <section className="card">
