@@ -639,7 +639,7 @@ function LivePanel({ running, hasTrains, country }) {
           <LegendRow svg={<circle cx="17" cy="7" r="4.5" fill="var(--station)" stroke="var(--rail-lgv)" strokeWidth="2" />} text={t("station")} />
           <LegendRow tall svg={<g className="legend-pin" transform="translate(17 26)"><PinShape /></g>} text={t("bigStation")} />
           <LegendRow tall svg={<g className="legend-pin" transform="translate(17 26)"><PinShape airport /></g>} text={t("airportStation")} />
-          {[["ok", "tOk"], ["warn", "tWarn"], ["bad", "tBad"]].map(([c, k]) => (
+          {[["ok", "tOk"], ["warn", "tWarn"], ["bad", "tBad"], ["muted", "tSched"]].map(([c, k]) => (
             <LegendRow key={c} svg={<><path d="M10 3H20Q25 3 25.5 7Q25 11 20 11H10Q7.5 11 7.5 7Q7.5 3 10 3Z" fill={`var(--${c})`} stroke="var(--surface)" strokeWidth="1.2" strokeLinejoin="round" /><path d="M19 4.8L22.2 7L19 9.2" fill="none" stroke="var(--surface)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /></>} text={t(k)} />
           ))}
         </div>
