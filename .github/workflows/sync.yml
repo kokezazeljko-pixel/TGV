@@ -7,6 +7,7 @@ on:
   schedule:
     - cron: "20 1 * * *"    # red vožnje (sve zemlje): jednom dnevno, noću
     - cron: "20 14 * * *"   # švajcarski red vožnje ponovo, posle njihovog popodnevnog ažuriranja
+    - cron: "47 3 * * *"    # rezervno noćno pokretanje (sve zemlje), ako GitHub preskoči ono u 1:20
   workflow_dispatch:   # ručno pokretanje: Actions -> SNCF podaci -> Run workflow
 
 concurrency:
