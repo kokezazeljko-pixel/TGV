@@ -11,6 +11,11 @@ $$;
 revoke all on function public.plk_key() from public, anon, authenticated;
 grant execute on function public.plk_key() to service_role;
 
+-- country checks allow pl
+alter table public.trains drop constraint trains_country_check, add constraint trains_country_check check (country = any (array['fr','ch','be','nl','lu','es','pt','de','at','pl']));
+alter table public.alerts drop constraint alerts_country_check, add constraint alerts_country_check check (country = any (array['fr','ch','be','nl','lu','es','pt','de','at','pl']));
+alter table public.profiles drop constraint profiles_home_country_ok, add constraint profiles_home_country_ok check (home_country is null or home_country = any (array['fr','ch','be','nl','lu','es','pt','de','at','pl']));
+
 -- cron (applied when Poland went live):
 --   pl-schedule  '35 2 * * *'   sync-pl?kind=schedule   (timetable once a night)
 --   pl-rt        '*/3 * * * *'  sync-pl?kind=rt         (delays every 3 minutes, about 60 calls an hour)
