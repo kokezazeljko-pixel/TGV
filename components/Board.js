@@ -15,7 +15,7 @@ import { hereMatcher, sameDest } from "@/lib/reach";
 import FunFacts from "@/components/FunFacts";
 
 // Map views: all countries together first, then Switzerland, France, Belgium and the Netherlands
-const COUNTRIES = ["all", "ch", "fr", "de", "at", "es", "pt", "be", "nl", "lu"];
+const COUNTRIES = ["all", "ch", "fr", "de", "at", "pl", "es", "pt", "be", "nl", "lu"];
 const REAL = COUNTRIES.slice(1);
 const ROWS = 60, ROWS_STEP = 200; // rows shown at first in each list of the board, and how many more per click
 const DEFAULT_COUNTRY = "all"; // the server sends this view's trains with the page

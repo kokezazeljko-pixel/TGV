@@ -11,7 +11,7 @@ import { RP, routePageHref } from "@/lib/routepage";
 import { useLang } from "@/components/LangProvider";
 import { COUNTRY_NAME, TP, fill, shortName, trainPageHref } from "@/lib/trainpage";
 
-const SOURCE = { fr: "SNCF", ch: "opentransportdata.swiss", be: "SNCB / NMBS", nl: "NS / NDOV", lu: "CFL / mobiliteit.lu", es: "Renfe", pt: "CP", de: "Deutsche Bahn", at: "ÖBB / DB" };
+const SOURCE = { fr: "SNCF", ch: "opentransportdata.swiss", be: "SNCB / NMBS", nl: "NS / NDOV", lu: "CFL / mobiliteit.lu", es: "Renfe", pt: "CP", de: "Deutsche Bahn", at: "ÖBB / DB", pl: "PKP PLK" };
 const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
 // The country map that shows the whole route (or the map of all countries for a train that leaves its own)
 const routeMapFor = (train) => {
