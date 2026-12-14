@@ -384,7 +384,7 @@ function GeoLabels({ geo }) {
   const names = t("geo");
   return (
     <g>
-      {geo.NET.labels.map(([k, lon, lat]) => {
+      {(geo.NET.labels || []).map(([k, lon, lat]) => {
         const [x, y] = geo.proj(lat, lon);
         return <text key={k} x={x.toFixed(1)} y={y.toFixed(1)} textAnchor="middle" className={"geo" + (["atl", "man", "med", "ns"].includes(k) ? " sea" : "")}>{names[k]}</text>;
       })}
