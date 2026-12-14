@@ -197,6 +197,9 @@ async function main() {
   const fresh = new Set(rows.map((r) => r.id));
   let removed = 0;
   for (const d of dates) {
+    // A day the new file does not cover keeps the trains it already has (14.12.2026: the SNCF file published that
+    // morning started the next day, so today's 642 French trains were deleted and France was empty for the day)
+    if (!rows.some((r) => r.service_date === d)) { console.log(`${d}: nijedan voz u novom fajlu – postojeći vozovi za taj dan ostaju.`); continue; }
     const old = [];
     for (let offset = 0; ; offset += 1000) {
       const page = await db.select("trains", `select=id&country=eq.${COUNTRY}&service_date=eq.${d}&order=id&limit=1000&offset=${offset}`);
