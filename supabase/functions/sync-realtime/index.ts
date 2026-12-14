@@ -609,6 +609,14 @@ Deno.serve(async (req) => {
         index.set(r.trip_id, []);
       index.get(r.trip_id).push(r);
     }
+    for (const r of trains) {
+      const m = /^(OCESN\d+F)\d/.exec(r.trip_id || "");
+      if (m) {
+        if (!index.has(m[1]))
+          index.set(m[1], []);
+        index.get(m[1]).push(r);
+      }
+    }
     const loose = !!FEEDS[country].looseIds;
     const baseIndex = new Map;
     if (loose)

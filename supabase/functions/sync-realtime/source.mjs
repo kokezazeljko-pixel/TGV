@@ -50,6 +50,10 @@ Deno.serve(async (req) => {
       if (!index.has(r.trip_id)) index.set(r.trip_id, []);
       index.get(r.trip_id).push(r);
     }
+    // SNCF (14.12.2026): the live feed now names a trip by its train only ("OCESN5300F", with start date and time), while
+    // the timetable file keeps the long id ("OCESN5300F1187_F:OUI:FR:Line::…"), so no French train matched: the short
+    // form is indexed too (same date order, so matchRow still picks the row of the feed's start date)
+    for (const r of trains) { const m = /^(OCESN\d+F)\d/.exec(r.trip_id || ""); if (m) { if (!index.has(m[1])) index.set(m[1], []); index.get(m[1]).push(r); } }
     // Belgium (looseIds): every feed train is read, so the log can show how many we could not match
     const loose = !!FEEDS[country].looseIds;
     const baseIndex = new Map();
