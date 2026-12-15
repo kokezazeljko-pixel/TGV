@@ -17,9 +17,9 @@ export const metadata = {
   title: { default: "Live Train Delays in Europe – TGV, ICE, AVE, Eurostar", template: "%s · Train Punctuality" },
   applicationName: "Train Punctuality", // the name a browser shows when the site is saved or installed
   appleWebApp: { title: "Train Punctuality" },
-  description: "Is your train late? Live delays and 7-day punctuality of every TGV, ICE, AVE, Eurostar and Intercity in 9 European countries, on a live map.",
+  description: "Is your train late? Live delays and 7-day punctuality of every TGV, ICE, AVE, Eurostar and Intercity in 10 European countries, on a live map.",
   alternates: { canonical: "/" },
-  openGraph: { title: "Live Train Delays in Europe – TGV, ICE, AVE, Eurostar · Train Punctuality", description: "Live delays of high-speed and long-distance trains in France, Switzerland, Belgium, the Netherlands, Luxembourg, Germany, Austria, Spain and Portugal and reports from passengers on board.", url: "/", siteName: "Train Punctuality", type: "website" },
+  openGraph: { title: "Live Train Delays in Europe – TGV, ICE, AVE, Eurostar · Train Punctuality", description: "Live delays of high-speed and long-distance trains in France, Switzerland, Belgium, the Netherlands, Luxembourg, Germany, Austria, Poland, Spain and Portugal and reports from passengers on board.", url: "/", siteName: "Train Punctuality", type: "website" },
 };
 
 export const viewport = { themeColor: "#16233f" };

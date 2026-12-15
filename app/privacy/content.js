@@ -6,7 +6,7 @@ export const PRIVACY = {
   en: {
     title: "Privacy policy",
     updated: "Last updated",
-    intro: "{site} shows how late trains in France, Switzerland, Belgium, the Netherlands, Luxembourg, Germany, Austria, Spain and Portugal are and lets passengers share what is happening on board. This page explains what personal data the site handles, why, and what your rights are under the EU General Data Protection Regulation (GDPR) and the Swiss Federal Act on Data Protection (FADP).",
+    intro: "{site} shows how late trains in France, Switzerland, Belgium, the Netherlands, Luxembourg, Germany, Austria, Poland, Spain and Portugal are and lets passengers share what is happening on board. This page explains what personal data the site handles, why, and what your rights are under the EU General Data Protection Regulation (GDPR) and the Swiss Federal Act on Data Protection (FADP).",
     sections: [
       { h: "Who is responsible", p: ["The site is run by the operator of {site}, who is the data controller. You can reach the operator at {email} for any question about your data."] },
       {
@@ -66,7 +66,7 @@ export const PRIVACY = {
   de: {
     title: "Datenschutzerklärung",
     updated: "Zuletzt aktualisiert",
-    intro: "{site} zeigt, wie verspätet Züge in Frankreich, der Schweiz, Belgien, den Niederlanden, Luxemburg, Deutschland, Österreich, Spanien und Portugal sind, und lässt Reisende teilen, was an Bord passiert. Diese Seite erklärt, welche personenbezogenen Daten die Website verarbeitet, warum, und welche Rechte Sie nach der EU-Datenschutz-Grundverordnung (DSGVO) und dem Schweizer Datenschutzgesetz (DSG) haben.",
+    intro: "{site} zeigt, wie verspätet Züge in Frankreich, der Schweiz, Belgien, den Niederlanden, Luxemburg, Deutschland, Österreich, Polen, Spanien und Portugal sind, und lässt Reisende teilen, was an Bord passiert. Diese Seite erklärt, welche personenbezogenen Daten die Website verarbeitet, warum, und welche Rechte Sie nach der EU-Datenschutz-Grundverordnung (DSGVO) und dem Schweizer Datenschutzgesetz (DSG) haben.",
     sections: [
       { h: "Verantwortlicher", p: ["Die Website wird vom Betreiber von {site} betrieben, der für die Datenverarbeitung verantwortlich ist. Bei Fragen zu Ihren Daten erreichen Sie den Betreiber unter {email}."] },
       {
@@ -123,7 +123,7 @@ export const PRIVACY = {
   fr: {
     title: "Politique de confidentialité",
     updated: "Dernière mise à jour",
-    intro: "{site} indique les retards des trains en France, en Suisse, en Belgique, aux Pays-Bas, au Luxembourg, en Allemagne, en Autriche, en Espagne et au Portugal et permet aux voyageurs de partager ce qui se passe à bord. Cette page explique quelles données personnelles le site traite, pourquoi, et quels sont vos droits selon le Règlement général sur la protection des données (RGPD) et la loi suisse sur la protection des données (LPD).",
+    intro: "{site} indique les retards des trains en France, en Suisse, en Belgique, aux Pays-Bas, au Luxembourg, en Allemagne, en Autriche, en Pologne, en Espagne et au Portugal et permet aux voyageurs de partager ce qui se passe à bord. Cette page explique quelles données personnelles le site traite, pourquoi, et quels sont vos droits selon le Règlement général sur la protection des données (RGPD) et la loi suisse sur la protection des données (LPD).",
     sections: [
       { h: "Responsable du traitement", p: ["Le site est géré par l’exploitant de {site}, responsable du traitement. Vous pouvez le contacter à {email} pour toute question sur vos données."] },
       {
@@ -180,7 +180,7 @@ export const PRIVACY = {
   nl: {
     title: "Privacybeleid",
     updated: "Laatst bijgewerkt",
-    intro: "{site} toont hoeveel vertraging treinen in Frankrijk, Zwitserland, België, Nederland, Luxemburg, Duitsland, Oostenrijk, Spanje en Portugal hebben en laat reizigers delen wat er aan boord gebeurt. Deze pagina legt uit welke persoonsgegevens de site verwerkt, waarom, en welke rechten je hebt volgens de Algemene Verordening Gegevensbescherming (AVG) van de EU en de Zwitserse federale wet op de gegevensbescherming (DSG/FADP).",
+    intro: "{site} toont hoeveel vertraging treinen in Frankrijk, Zwitserland, België, Nederland, Luxemburg, Duitsland, Oostenrijk, Polen, Spanje en Portugal hebben en laat reizigers delen wat er aan boord gebeurt. Deze pagina legt uit welke persoonsgegevens de site verwerkt, waarom, en welke rechten je hebt volgens de Algemene Verordening Gegevensbescherming (AVG) van de EU en de Zwitserse federale wet op de gegevensbescherming (DSG/FADP).",
     sections: [
       { h: "Wie is verantwoordelijk", p: ["De site wordt beheerd door de uitbater van {site}, die de verwerkingsverantwoordelijke is. Je kunt de uitbater bereiken via {email} voor elke vraag over je gegevens."] },
       {
@@ -240,7 +240,7 @@ export const PRIVACY = {
   es: {
     title: "Política de privacidad",
     updated: "Última actualización",
-    intro: "{site} muestra cuánto se retrasan los trenes en Francia, Suiza, Bélgica, los Países Bajos, Luxemburgo, Alemania, Austria, España y Portugal y permite a los viajeros contar lo que pasa a bordo. Esta página explica qué datos personales trata la web, por qué y qué derechos tienes según el Reglamento General de Protección de Datos de la UE (RGPD) y la Ley Federal suiza de Protección de Datos (LPD).",
+    intro: "{site} muestra cuánto se retrasan los trenes en Francia, Suiza, Bélgica, los Países Bajos, Luxemburgo, Alemania, Austria, Polonia, España y Portugal y permite a los viajeros contar lo que pasa a bordo. Esta página explica qué datos personales trata la web, por qué y qué derechos tienes según el Reglamento General de Protección de Datos de la UE (RGPD) y la Ley Federal suiza de Protección de Datos (LPD).",
     sections: [
       { h: "Quién es responsable", p: ["La web la gestiona el operador de {site}, que es el responsable del tratamiento. Puedes escribir al operador a {email} para cualquier pregunta sobre tus datos."] },
       {
