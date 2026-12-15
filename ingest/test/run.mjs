@@ -139,6 +139,8 @@ assert.equal(n2.stops[0].pf, "10A"); assert.equal(n2.stops[3].pf, undefined); as
   const { detectDutchType } = await import("../lib/netherlands.mjs");
   assert.equal(detectDutchType({ agency_id: "IFF:NS_INT", route_short_name: "Eurostar", route_type: "2" }), "Eurostar");
   assert.equal(detectDutchType({ agency_id: "IFF:NS_INT", route_short_name: "Nightjet", route_type: "2" }), "Night train");
+  assert.equal(detectDutchType({ agency_id: "IFF:GV", route_short_name: "GoVolta", route_type: "2" }), "GoVolta");
+  assert.equal(detectDutchType({ agency_id: "ARR", route_short_name: "Sprinter", route_type: "2" }), null);
   assert.equal(detectDutchType({ agency_id: "IFF:NS_INT", route_short_name: "Eurocity Direct", route_type: "2" }), "ECD");
   assert.equal(detectDutchType({ agency_id: "IFF:NS", route_short_name: "Drempelvrije bus", route_type: "2" }), null);
   assert.equal(detectDutchType({ agency_id: "IFF:BLAUWNET_K", route_short_name: "Intercity IC23", route_type: "2" }), "IC");

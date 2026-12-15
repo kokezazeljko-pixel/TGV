@@ -6,9 +6,10 @@ export const NL_TRAINS_URL = "https://gtfs.ovapi.nl/nl/trainUpdates.pb";
 // OVapi asks clients to identify themselves
 export const NL_HEADERS = { "User-Agent": "TrainPunctuality/1.0 (+https://www.trainpunctuality.com)" };
 
-// Railway companies kept: NS, NS International, European Sleeper and the Keolis/Blauwnet intercity Zwolle–Enschede.
+// Railway companies kept: NS, NS International, European Sleeper, GoVolta (open access: Amsterdam–Paris, Amsterdam–Berlin;
+// the Dutch feed has their Dutch part, IFF:GV, from 12.2026) and the Keolis/Blauwnet intercity Zwolle–Enschede.
 // The feed renamed them in November 2026 (IFF:NS -> NS, IFF:NS_INT -> NSI, IFF:BLAUWNET_K -> BN): both are kept.
-const NL_AGENCIES = new Set(["IFF:NS", "IFF:NS_INT", "IFF:EU_SLEEPER", "IFF:BLAUWNET_K", "NS", "NSI", "BN"]);
+const NL_AGENCIES = new Set(["IFF:NS", "IFF:NS_INT", "IFF:EU_SLEEPER", "IFF:BLAUWNET_K", "IFF:GV", "NS", "NSI", "BN"]);
 // routes.txt route_short_name -> train type on the site (Sprinter, buses, metro replacements are left out)
 // From the 2027 timetable (13.12.2026) NS names most routes by line number ("IC14", "ICD18", "S41") instead of "Intercity".
 const NL_CATS = [
@@ -21,6 +22,7 @@ const NL_CATS = [
   [/^eurocity direct$/i, "ECD"],
   [/^eurocity$/i, "EC"],
   [/^(nightjet|european sleeper)$/i, "Night train"],
+  [/^govolta$/i, "GoVolta"],
 ];
 export function detectDutchType(route = {}) {
   if (String(route.route_type) !== "2" || !NL_AGENCIES.has(route.agency_id)) return null;

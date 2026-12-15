@@ -21,7 +21,7 @@ const CONFIG = {
   fr: { types: "TGV INOUI,OUIGO,TGV Lyria", gtfsUrl: "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip", idPrefix: "" },
   ch: { types: "IC,IR,EC,ICE,TGV Lyria,Railjet,Night train,Panorama", gtfsUrl: null, idPrefix: "ch_" },
   be: { types: "IC,EC,Night train", gtfsUrl: BE_STATIC_URL, idPrefix: "be_" },
-  nl: { types: "IC,ICD,ICE,Eurostar,EC,ECD,Night train", gtfsUrl: NL_STATIC_URL, idPrefix: "nl_", headers: NL_HEADERS },
+  nl: { types: "IC,ICD,ICE,Eurostar,EC,ECD,Night train,GoVolta", gtfsUrl: NL_STATIC_URL, idPrefix: "nl_", headers: NL_HEADERS },
   lu: { types: "RE,IC,EC,TGV,TER,ICE", gtfsUrl: null, idPrefix: "lu_" },
 }[COUNTRY];
 if (!CONFIG) throw new Error(`Nepoznata zemlja COUNTRY=${COUNTRY} (dozvoljeno: fr, ch, be, nl, lu)`);
