@@ -12,6 +12,7 @@ import { TRAIN_FIELDS, toMin, stopMins, parisDate } from "@/lib/format";
 import { ct, fill, finalDelay, refundThreshold, CLAIM, CLAIM_EU } from "@/lib/certificate";
 import { trainPageHref } from "@/lib/trainpage";
 import { CLAIM_PAGES } from "@/lib/claim";
+import { track } from "@/lib/track";
 
 const hhmm = (m) => { const x = ((Math.round(m) % 1440) + 1440) % 1440; return `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`; };
 
@@ -34,6 +35,11 @@ export default function Certificate({ id }) {
       setState({ locked: /^\d{4}-\d{2}-\d{2}$/.test(day) && day < parisDate() && !hasAccess });
     })();
   }, [id, session, ready]);
+  // what the visitor got: asked to sign in, the paid lock, the confirmation itself, or no such train
+  useEffect(() => {
+    if (!ready || state.loading) return;
+    track("Certificate page", { result: !session ? "sign-in" : state.locked ? "locked" : state.train ? "shown" : "not-found" });
+  }, [ready, state, session]);
 
   const next = `/certificate/${encodeURIComponent(id)}`;
   if (!ready || state.loading) return <section className="card"><p className="muted">{C.loading}</p></section>;

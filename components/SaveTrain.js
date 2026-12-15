@@ -6,6 +6,7 @@ import { getBrowserClient } from "@/lib/supabase";
 import { useSession } from "@/components/useSession";
 import { useLang } from "@/components/LangProvider";
 import { MT } from "@/lib/i18n-mytrains";
+import { track } from "@/lib/track";
 
 // "☆ Save train" on a train page: saved trains get email alerts (delay, cancellation, refund reminder; see notify edge function)
 export default function SaveTrain({ tr }) {
@@ -36,7 +37,7 @@ export default function SaveTrain({ tr }) {
       if (!error) setSaved(false);
     } else {
       const { error } = await sb.from("saved_trains").insert({ ...key, origin: tr.origin, destination: tr.destination, dep: tr.dep });
-      if (error) setErr(/row-level security/i.test(error.message) ? M.full : error.message); else setSaved(true);
+      if (error) setErr(/row-level security/i.test(error.message) ? M.full : error.message); else { setSaved(true); track("Save train", { country: tr.country }); }
     }
   }
 

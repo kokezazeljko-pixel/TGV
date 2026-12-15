@@ -7,6 +7,7 @@ import { getBrowserClient } from "@/lib/supabase";
 import { useSession } from "@/components/useSession";
 import { useProfile } from "@/components/Avatar";
 import { KOFI_URL } from "@/lib/site";
+import { track } from "@/lib/track";
 import { fetchTrainsForDay, fetchTrainsUpdatedSince, fetchCommentCounts, fetchAlertTrainIds, fetchBoard } from "@/lib/queries";
 import { statusOf, toMin, fromMin, trainHref, ago, filterTrains, isShuttle, parisNowMin, plannedPf, isScheduleOnly, SCHEDULE_ONLY } from "@/lib/format";
 import { getGeo } from "@/lib/geo";
@@ -91,6 +92,12 @@ export default function Board({ initialTrains, initialCounts, today, loadError }
   const [station, setStation] = useState(null);
   const [running, setRunning] = useState([]);
   const [country, setCountry] = useState(DEFAULT_COUNTRY);
+  // one "Search" event per visit, once 2 or more letters are typed (the text itself is not sent)
+  const searched = useRef(false);
+  useEffect(() => {
+    if (!searched.current && q.trim().length >= 2) { searched.current = true; track("Search", { country }); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
   const [loading, setLoading] = useState(!initialList.current.length);
   const [loadErr, setLoadErr] = useState(null); // the trains could not be read (shown above the board)
   const [listCountry, setListCountry] = useState("all"); // whose trains the list under the map shows (Europe view)
@@ -127,6 +134,7 @@ export default function Board({ initialTrains, initialCounts, today, loadError }
   }, [profile]);
   const chooseCountry = (c) => {
     if (c === country) return;
+    track("Country", { country: c });
     try { localStorage.setItem("tp-country", c); } catch {}
     setStation(null); setRouteHi(null); setType("all"); setRunning([]); setListCountry("all"); setCountry(c);
   };
@@ -506,8 +514,8 @@ function HistoryPaywall({ signedIn, onCheck }) {
         <li>{t("histStep3")}</li>
       </ol>
       <div className="pw-actions">
-        <a className="primary kofi" href={KOFI_URL} target="_blank" rel="noopener noreferrer">☕ {t("histPay")}</a>
-        <a className="primary kofi monthly" href={`${KOFI_URL}/tiers`} target="_blank" rel="noopener noreferrer">💎 {t("histMonthly")}</a>
+        <a className="primary kofi" href={KOFI_URL} target="_blank" rel="noopener noreferrer" onClick={() => track("Ko-fi click", { from: "history" })}>☕ {t("histPay")}</a>
+        <a className="primary kofi monthly" href={`${KOFI_URL}/tiers`} target="_blank" rel="noopener noreferrer" onClick={() => track("Ko-fi click", { from: "history-monthly" })}>💎 {t("histMonthly")}</a>
         {signedIn && <button type="button" className="ghost" onClick={check} disabled={busy}>{busy ? t("loading") : t("histCheck")}</button>}
       </div>
       {msg && <p className="note err">{msg}</p>}

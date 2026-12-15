@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLang } from "@/components/LangProvider";
 import { KOFI_URL } from "@/lib/site";
+import { track } from "@/lib/track";
 
 // "Support" button and a small window explaining donations (through Ko-fi)
 export default function SupportButton({ className = "supportbtn" }) {
@@ -16,7 +17,7 @@ export default function SupportButton({ className = "supportbtn" }) {
   }, [open]);
   return (
     <>
-      <button type="button" className={className} onClick={() => setOpen(true)}>♥ {t("support")}</button>
+      <button type="button" className={className} onClick={() => { setOpen(true); track("Support open"); }}>♥ {t("support")}</button>
       {open && (
         <div className="modal-back" onClick={() => setOpen(false)}>
           <div className="modal" role="dialog" aria-modal="true" aria-labelledby="support-title" onClick={(e) => e.stopPropagation()}>
@@ -29,7 +30,7 @@ export default function SupportButton({ className = "supportbtn" }) {
               <li>{t("supportUse2")}</li>
               <li>{t("supportUse3")}</li>
             </ul>
-            <a className="primary kofi" href={KOFI_URL} target="_blank" rel="noopener noreferrer">☕ {t("supportBtn")}</a>
+            <a className="primary kofi" href={KOFI_URL} target="_blank" rel="noopener noreferrer" onClick={() => track("Ko-fi click", { from: "support" })}>☕ {t("supportBtn")}</a>
             <p className="muted small">{t("supportNote")}</p>
           </div>
         </div>

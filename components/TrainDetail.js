@@ -9,6 +9,7 @@ import { TRAIN_FIELDS, toMin, parisNowMin, ago, plannedPf, isScheduleOnly, SCHED
 import { REASON_KEYS } from "@/lib/i18n";
 import { useLang } from "@/components/LangProvider";
 import TrainMap from "@/components/TrainMap";
+import { track } from "@/lib/track";
 import { getGeo } from "@/lib/geo";
 import { fetchAlertsForTrain } from "@/lib/queries";
 import { TP, trainPageHref } from "@/lib/trainpage";
@@ -333,6 +334,7 @@ function CommentForm({ train, routeKey, onPosted }) {
       setMsg({ err: true, text: error.message.includes("Sačekaj") ? t("wait20") : t("errGeneric", error.message) });
       return;
     }
+    track("Report", { kind, country: train.country || "fr" });
     setBody(""); setReason(null); setRating(0);
     setMsg({ err: false, text: t("posted") });
     onPosted();
