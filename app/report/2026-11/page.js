@@ -67,7 +67,8 @@ const LD = {
       description: "Share of trains reaching their last stop at most 5 minutes late, per country and per high-speed brand, from the operators' open data (178,466 trains in 8 countries).",
       temporalCoverage: "2026-11-01/2026-11-30", spatialCoverage: "Switzerland, Belgium, Luxembourg, Netherlands, Spain, France, Austria, Germany",
       creator: { "@type": "Organization", name: "Train Punctuality", url: "https://www.trainpunctuality.com" },
-      url: "https://www.trainpunctuality.com/report/2026-11", isAccessibleForFree: true },
+      url: "https://www.trainpunctuality.com/report/2026-11", isAccessibleForFree: true,
+      license: "https://creativecommons.org/licenses/by/4.0/" },
   ],
 };
 
