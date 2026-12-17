@@ -18,7 +18,7 @@ import { latestLuxGtfsUrl, detectLuxType, isLuxStop, luxStopName, luxNumber } fr
 
 const COUNTRY = env("COUNTRY", "fr");
 const CONFIG = {
-  fr: { types: "TGV INOUI,OUIGO,TGV Lyria", gtfsUrl: "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip", idPrefix: "" },
+  fr: { types: "TGV INOUI,OUIGO,TGV Lyria,Intercités,Night train", gtfsUrl: "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip", idPrefix: "" },
   ch: { types: "IC,IR,EC,ICE,TGV Lyria,Railjet,Night train,Panorama", gtfsUrl: null, idPrefix: "ch_" },
   be: { types: "IC,EC,Night train", gtfsUrl: BE_STATIC_URL, idPrefix: "be_" },
   nl: { types: "IC,ICD,ICE,Eurostar,EC,ECD,Night train,GoVolta", gtfsUrl: NL_STATIC_URL, idPrefix: "nl_", headers: NL_HEADERS },

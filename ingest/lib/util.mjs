@@ -44,6 +44,7 @@ export function detectType(...texts) {
   if (/EUROSTAR|THALYS/.test(s)) return "Eurostar";
   if (/\bICE\b/.test(s)) return "ICE";
   if (/\bTGV\b/.test(s)) return "TGV INOUI";
+  if (/INTERCIT.*NUIT/.test(s)) return "Night train"; // "OCEINTERCITES de nuit": Paris – Nice, Briançon, Rodez, Latour-de-Carol, Cerbère, Tarbes
   if (/INTERCIT/.test(s)) return "Intercités";
   if (/\bTER\b/.test(s)) return "TER";
   return "Ostalo";

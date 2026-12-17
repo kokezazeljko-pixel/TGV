@@ -81,6 +81,10 @@ assert.equal(be.find((t) => t.number === "9233").type, "EC");
 assert.deepEqual(b1.stops.map((s) => s.pf), ["3", "14", "2"], "peroni iz stop_id");
 {
   const { platformOf } = await import("../lib/util.mjs");
+  const { detectType, productFromStopId } = await import("../lib/util.mjs");
+  assert.equal(detectType(productFromStopId("StopPoint:OCEINTERCITES-87592006")), "Intercités");
+  assert.equal(detectType(productFromStopId("StopPoint:OCEINTERCITES de nuit-87547000")), "Night train", "Intercités de nuit = noćni voz");
+  assert.equal(detectType(productFromStopId("StopPoint:OCETGV INOUI-87686006")), "TGV INOUI");
   assert.equal(platformOf("ch:1:sloid:3000:31:31", "31"), "31");
   assert.equal(platformOf("ch:1:sloid:3000:7:13", "13AB"), "13AB");
   assert.equal(platformOf("gs:nmbssncb:8881000_BUS", "BUS"), null, "autobus nije peron");
