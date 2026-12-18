@@ -61,7 +61,7 @@ function fastEpoch(dateStr, hms) {
 var DE_TT_BASE = "https://apis.deutschebahn.com/db-api-marketplace/apis/timetables/v1/";
 var DE_CATS = { ICE: "ICE", IC: "IC", EC: "EC", ECE: "EC", EN: "Night train", NJ: "Night train", RJ: "Railjet", RJX: "Railjet", TGV: "TGV", FLX: "FLX" };
 var deCategory = (s = "") => DE_CATS[(String(s).trim().match(/^[A-Za-z]+/) || [""])[0].toUpperCase()] || null;
-var DE_SKIP_AGENCIES = new Set(["1"]);
+var DE_SKIP_AGENCIES = new Set;
 var deNorm = (s = "") => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/hauptbahnhof/g, "hbf").replace(/\bbahnhof\b|\bbf\b/g, "").replace(/[^a-z0-9]+/g, "");
 var attrs = (s) => {
   const o = {};
@@ -174,8 +174,8 @@ function germanUpdates(trains, plan, nowSec, opts = {}) {
     const key = best[0];
     if (opts.keepNumbers && tr.number && key !== tr.number && (exact.get(key) || 0) < 2)
       continue;
-    let carry = null, cancelledAll = true;
-    const d = [];
+    let carry = null;
+    const d = [], known = [];
     for (const [i, s] of tr.stops.entries()) {
       const mine = per[i].filter((x) => numOf(x[0]) === key).sort((a, b) => b[1] - a[1])[0];
       const p = mine && mine[0];
@@ -189,11 +189,20 @@ function germanUpdates(trains, plan, nowSec, opts = {}) {
         if (p.cp && p.cp !== (p.pp || s.pf))
           apf = p.cp;
       }
-      if (!skipped)
-        cancelledAll = false;
+      known.push(!!p);
       const delay = Math.max(0, Math.round((carry ?? 0) / 60));
       d.push(apf ? [delay, skipped, apf] : [delay, skipped]);
     }
+    const kn = known.map((k, i) => k ? i : -1).filter((i) => i >= 0);
+    if (kn.length >= 2)
+      for (let i = 0;i < d.length; i++) {
+        if (known[i])
+          continue;
+        const before = kn.filter((j) => j < i).pop(), after = kn.find((j) => j > i);
+        const sk = (j) => j == null || d[j][1];
+        if ((before != null || after != null) && sk(before) && sk(after))
+          d[i][1] = true;
+      }
     const tie = ranked[1] && Math.abs(ranked[1][1] - best[1]) < 0.000000001;
     const number = tr.type === "FLX" || opts.keepNumbers ? null : tie ? "" : key.startsWith("?") ? null : key;
     let delay_min = d.length ? d[d.length - 1][0] : 0;
@@ -206,11 +215,13 @@ function germanUpdates(trains, plan, nowSec, opts = {}) {
         break;
       }
     }
-    const cancelled = cancelledAll && d.length > 0;
+    const cancelled = kn.length >= 2 && d.filter((x) => x[1]).length >= 2 && d.filter((x) => !x[1]).length <= 1;
     updates.push({ id: tr.id, delay_min: cancelled ? 0 : delay_min, cancelled, d, number });
   }
   return updates;
 }
+var DE_EXTRA_CATS = new Set(["EC", "ECE", "RJ", "RJX", "NJ", "EN"]);
+var EXTRA_GAP = 6 * 3600000;
 
 // ../../../ingest/lib/austria.mjs
 var AT_GTFS_URL = "https://static.web.oebb.at/open-data/soll-fahrplan-gtfs/GTFS_Fahrplan_2026.zip";
@@ -343,7 +354,7 @@ function buildAustrianSchedule(files, dates, ring) {
           arr: s.arr,
           dep: s.dep,
           name: atStopName(s.raw, s.lat, s.lon),
-          time: hhmm2(s.dep || s.arr),
+          time: hhmm2(i === st.length - 1 ? s.arr || s.dep : s.dep || s.arr),
           delay: 0,
           ...Number.isFinite(s.lat) ? { lat: Math.round(s.lat * 1e4) / 1e4, lon: Math.round(s.lon * 1e4) / 1e4 } : {},
           .../^[0-9]{1,3}[A-Z]?(-[A-Z])?$/i.test(s.pf) ? { pf: s.pf.toUpperCase() } : {}
@@ -436,12 +447,39 @@ async function zipDir() {
     }
   if (e < 0)
     throw new Error("ÖBB GTFS: not a zip file");
-  const count = dv.getUint16(e + 10, true), cdSize = dv.getUint32(e + 12, true), cdOff = dv.getUint32(e + 16, true);
+  let count = dv.getUint16(e + 10, true), cdSize = dv.getUint32(e + 12, true), cdOff = dv.getUint32(e + 16, true);
+  if (cdOff === 4294967295 || cdSize === 4294967295 || count === 65535) {
+    const l = e - 20;
+    if (l < 0 || dv.getUint32(l, true) !== 117853008)
+      throw new Error("ÖBB GTFS: ZIP64 locator missing");
+    const z = Number(dv.getBigUint64(l + 8, true)), rec = await range(z, z + 55), rv = new DataView(rec.buffer);
+    count = Number(rv.getBigUint64(32, true));
+    cdSize = Number(rv.getBigUint64(40, true));
+    cdOff = Number(rv.getBigUint64(48, true));
+  }
   const cd = await range(cdOff, cdOff + cdSize - 1), cv = new DataView(cd.buffer);
   const files = {};
   let p = 0;
   for (let n = 0;n < count; n++) {
-    const method = cv.getUint16(p + 10, true), comp = cv.getUint32(p + 20, true), nl = cv.getUint16(p + 28, true), xl = cv.getUint16(p + 30, true), cl = cv.getUint16(p + 32, true), off = cv.getUint32(p + 42, true);
+    const method = cv.getUint16(p + 10, true), nl = cv.getUint16(p + 28, true), xl = cv.getUint16(p + 30, true), cl = cv.getUint16(p + 32, true);
+    let comp = cv.getUint32(p + 20, true), off = cv.getUint32(p + 42, true);
+    if (comp === 4294967295 || off === 4294967295) {
+      for (let x = p + 46 + nl, end = x + xl;x + 4 <= end; ) {
+        const id = cv.getUint16(x, true), sz = cv.getUint16(x + 2, true);
+        if (id === 1) {
+          let y = x + 4;
+          if (cv.getUint32(p + 24, true) === 4294967295)
+            y += 8;
+          if (comp === 4294967295) {
+            comp = Number(cv.getBigUint64(y, true));
+            y += 8;
+          }
+          if (off === 4294967295)
+            off = Number(cv.getBigUint64(y, true));
+        }
+        x += 4 + sz;
+      }
+    }
     files[new TextDecoder().decode(cd.subarray(p + 46, p + 46 + nl)).split("/").pop()] = { method, comp, off };
     p += 46 + nl + xl + cl;
   }

@@ -63,11 +63,32 @@ async function zipDir() {
   const tail = await range(Math.max(0, size - 65536), size - 1), dv = new DataView(tail.buffer);
   let e = -1; for (let i = tail.length - 22; i >= 0; i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
   if (e < 0) throw new Error("ÖBB GTFS: not a zip file");
-  const count = dv.getUint16(e + 10, true), cdSize = dv.getUint32(e + 12, true), cdOff = dv.getUint32(e + 16, true);
+  let count = dv.getUint16(e + 10, true), cdSize = dv.getUint32(e + 12, true), cdOff = dv.getUint32(e + 16, true);
+  // ZIP64 (18.12.2026: the 2027 file has its sizes and offsets only in ZIP64 records; read as 0xffffffff they made
+  // the range too long and DecompressionStream failed with "failed to write whole buffer")
+  if (cdOff === 0xffffffff || cdSize === 0xffffffff || count === 0xffff) {
+    const l = e - 20;
+    if (l < 0 || dv.getUint32(l, true) !== 0x07064b50) throw new Error("ÖBB GTFS: ZIP64 locator missing");
+    const z = Number(dv.getBigUint64(l + 8, true)), rec = await range(z, z + 55), rv = new DataView(rec.buffer);
+    count = Number(rv.getBigUint64(32, true)); cdSize = Number(rv.getBigUint64(40, true)); cdOff = Number(rv.getBigUint64(48, true));
+  }
   const cd = await range(cdOff, cdOff + cdSize - 1), cv = new DataView(cd.buffer);
   const files = {}; let p = 0;
   for (let n = 0; n < count; n++) {
-    const method = cv.getUint16(p + 10, true), comp = cv.getUint32(p + 20, true), nl = cv.getUint16(p + 28, true), xl = cv.getUint16(p + 30, true), cl = cv.getUint16(p + 32, true), off = cv.getUint32(p + 42, true);
+    const method = cv.getUint16(p + 10, true), nl = cv.getUint16(p + 28, true), xl = cv.getUint16(p + 30, true), cl = cv.getUint16(p + 32, true);
+    let comp = cv.getUint32(p + 20, true), off = cv.getUint32(p + 42, true);
+    if (comp === 0xffffffff || off === 0xffffffff) { // ZIP64 extra field (id 1): uncompressed size, compressed size, offset – each only if its 32-bit field is 0xffffffff
+      for (let x = p + 46 + nl, end = x + xl; x + 4 <= end; ) {
+        const id = cv.getUint16(x, true), sz = cv.getUint16(x + 2, true);
+        if (id === 1) {
+          let y = x + 4;
+          if (cv.getUint32(p + 24, true) === 0xffffffff) y += 8;
+          if (comp === 0xffffffff) { comp = Number(cv.getBigUint64(y, true)); y += 8; }
+          if (off === 0xffffffff) off = Number(cv.getBigUint64(y, true));
+        }
+        x += 4 + sz;
+      }
+    }
     files[new TextDecoder().decode(cd.subarray(p + 46, p + 46 + nl)).split("/").pop()] = { method, comp, off };
     p += 46 + nl + xl + cl;
   }
