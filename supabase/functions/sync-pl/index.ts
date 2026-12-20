@@ -111,7 +111,11 @@ async function realtime(dry: boolean) {
     let carry: number | null = null, any = false;
     const d = stops.map((s: any, i: number) => {
       const o = bySeq.get(s.seq) || bySt.get(String(s.id));
-      const v = o ? (i === stops.length - 1 ? (o.arrivalDelayMinutes ?? o.departureDelayMinutes) : (o.departureDelayMinutes ?? o.arrivalDelayMinutes)) : null;
+      // PLK leaves out the delay field when the train is on time; then the actual time (if there is one) says it
+      const late = (a?: string, p?: string) => (a && p ? (Date.parse(a) - Date.parse(p)) / 60000 : null);
+      const arrD = o ? o.arrivalDelayMinutes ?? late(o.actualArrival, o.plannedArrival) : null;
+      const depD = o ? o.departureDelayMinutes ?? late(o.actualDeparture, o.plannedDeparture) : null;
+      const v = o ? (i === stops.length - 1 ? (arrD ?? depD) : (depD ?? arrD)) : null;
       if (v != null) { carry = Math.max(0, Math.round(v)); any = true; }
       return [carry ?? 0, false];
     });
