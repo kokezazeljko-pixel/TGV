@@ -6,9 +6,9 @@ import { hhmm } from "./util.mjs";
 export const ES_STATIC_URL = "https://ssl.renfe.com/gtransit/Fichero_AV_LD/google_transit.zip";
 export const ES_TRAINS_URL = "https://gtfsrt.renfe.com/trip_updates_LD.pb";
 
-// routes.txt route_short_name -> type shown on the site. Left out: AVANT (short high-speed commuter trains),
-// MD, REGIONAL, REG.EXP., PROXIMDAD (regional trains).
-const ES_TYPES = { AVE: "AVE", "AVE INT": "AVE", AVLO: "Avlo", ALVIA: "Alvia", INTERCITY: "Intercity", EUROMED: "Euromed", TRENCELTA: "Celta" };
+// routes.txt route_short_name -> type shown on the site. Avant (short high-speed trains: Madrid–Toledo/Segovia,
+// Sevilla–Córdoba–Málaga, Barcelona–Lleida/Girona…) since 20.12.2026. Left out: MD, REGIONAL, REG.EXP., PROXIMDAD (regional trains).
+const ES_TYPES = { AVE: "AVE", "AVE INT": "AVE", AVLO: "Avlo", AVANT: "Avant", ALVIA: "Alvia", INTERCITY: "Intercity", EUROMED: "Euromed", TRENCELTA: "Celta" };
 export const detectSpanishType = (route = {}) => String(route.route_type).trim() === "2" ? ES_TYPES[String(route.route_short_name || "").trim().toUpperCase()] || null : null;
 
 // Train numbers come zero-padded ("02061")

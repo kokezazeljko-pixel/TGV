@@ -39,7 +39,7 @@ function platformOf(stopId = "", code = "") {
 // ../../../ingest/lib/spain.mjs
 var ES_STATIC_URL = "https://ssl.renfe.com/gtransit/Fichero_AV_LD/google_transit.zip";
 var ES_TRAINS_URL = "https://gtfsrt.renfe.com/trip_updates_LD.pb";
-var ES_TYPES = { AVE: "AVE", "AVE INT": "AVE", AVLO: "Avlo", ALVIA: "Alvia", INTERCITY: "Intercity", EUROMED: "Euromed", TRENCELTA: "Celta" };
+var ES_TYPES = { AVE: "AVE", "AVE INT": "AVE", AVLO: "Avlo", AVANT: "Avant", ALVIA: "Alvia", INTERCITY: "Intercity", EUROMED: "Euromed", TRENCELTA: "Celta" };
 var detectSpanishType = (route = {}) => String(route.route_type).trim() === "2" ? ES_TYPES[String(route.route_short_name || "").trim().toUpperCase()] || null : null;
 var esNumber = (n = "") => String(n).trim().replace(/^0+(?=\d)/, "");
 var esTrainKey = (tripId = "") => esNumber(String(tripId).slice(0, 5));

@@ -189,7 +189,7 @@ assert.equal(lux.find((t) => t.number === "2800").origin, "Metz-Ville");
   const { buildSpanishSchedule, esTrainKey, esStopName } = await import("../lib/spain.mjs");
   const { inflateRawSync } = await import("node:zlib");
   const es = buildSpanishSchedule(new Uint8Array(readFileSync(join(dir, "gtfs-es.zip"))), [DATE], (b) => inflateRawSync(b));
-  assert.deepEqual(es.map((t) => `${t.type} ${t.number}`).sort(), ["AVE 3181", "Alvia 621"], "AVE i Alvia; bez MD i Avanta, voz 621 samo jednom");
+  assert.deepEqual(es.map((t) => `${t.type} ${t.number}`).sort(), ["AVE 3181", "Alvia 621", "Avant 8058"], "AVE, Alvia i Avant (od 20.12.2026); bez MD, voz 621 samo jednom");
   const e1 = es.find((t) => t.number === "3181");
   assert.equal(e1.country, "es"); assert.ok(e1.id.endsWith(`_es_031811${DATE}`));
   assert.equal(e1.origin, "Madrid-Puerta de Atocha"); assert.equal(e1.dep, "08:30"); assert.equal(e1.stops[0].arr, "08:30:00");
