@@ -217,4 +217,28 @@ assert.equal(lux.find((t) => t.number === "2800").origin, "Metz-Ville");
   const [full] = germanUpdates([mk("c", names, times)], plan("1678", names, times, 0), 0);
   assert.equal(full.cancelled, false);
 }
+// ---- Švajcarska: OJP za vozove kojih nema u GTFS-RT feedu (IR 75 Konstanz–Luzern)
+{
+  const { parseOjp, ojpUpdate, pickStation, stationKey, guessJourneyRef } = await import("../lib/swiss-ojp.mjs");
+  assert.equal(stationKey("ch:1:sloid:6131:2:2"), "ch:1:sloid:6131");
+  assert.equal(stationKey("8014586_gen:missingSLOID_pf:2"), "8014586");
+  assert.equal(stationKey("8506131"), "ch:1:sloid:6131", "švajcarski UIC = ista stanica kao SLOID");
+  assert.equal(guessJourneyRef("2118"), "ch:1:sjyid:100001:2118-001");
+  const [ev] = parseOjp(readFileSync(join(here, "ojp-tripinfo-ir2118.xml"), "utf8"));
+  assert.equal(ev.number, "2118"); assert.equal(ev.day, "2026-12-20"); assert.equal(ev.ref, "ch:1:sjyid:100001:2118-001");
+  assert.equal(ev.calls.length, 12); assert.equal(ev.calls[0].key, "8014586"); assert.equal(ev.calls[11].key, "ch:1:sloid:5000");
+  // naš red vožnje (lokalno vreme, UTC+1) napravljen iz planiranih vremena OJP-a, sa drugim peronima nego OJP
+  const loc = (t) => (t == null ? null : new Date((t + 3600) * 1000).toISOString().slice(11, 19));
+  const stops = ev.calls.map((c, i) => ({ seq: i + 1, id: c.key + (c.key.startsWith("ch:") ? ":9:9" : ""), arr: loc(c.arrPlan), dep: loc(c.depPlan) }));
+  const row = { id: "2026-12-20_ch_x", number: "2118", service_date: "2026-12-20", stops };
+  const u = ojpUpdate(row, ev, Date.parse("2026-12-20T10:20:00Z") / 1000);
+  assert.equal(u.d.length, 12); assert.equal(u.d[0][0], 1, "Konstanz: polazak 54 s kasnije = 1 min");
+  assert.equal(u.cancelled, false);
+  assert.ok(u.d.every(([m, sk]) => m >= 0 && sk === false));
+  assert.equal(pickStation(row, Date.parse("2026-12-20T10:20:00Z") / 1000).key, "ch:1:sloid:6131", "Kreuzlingen: prošao pre manje od 5 min");
+  assert.equal(pickStation(row, Date.parse("2026-12-20T10:25:00Z") / 1000).key, "ch:1:sloid:6105", "sledeća švajcarska stanica: Weinfelden");
+  assert.equal(ojpUpdate(row, { ...ev, calls: ev.calls.map((c) => ({ ...c, arrEst: null, depEst: null })) }, 0), null, "bez procene = bez podataka uživo");
+  const off = ojpUpdate(row, { ...ev, cancelled: true }, 0);
+  assert.equal(off.cancelled, true); assert.equal(off.delay_min, 0);
+}
 console.log("✔ Svi testovi su prošli");
