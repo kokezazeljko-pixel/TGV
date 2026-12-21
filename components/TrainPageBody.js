@@ -7,6 +7,7 @@ import { getGeo } from "@/lib/geo";
 import TrainLive from "@/components/TrainLive";
 import ShareTrain from "@/components/ShareTrain";
 import SaveTrain from "@/components/SaveTrain";
+import { SupportCard } from "@/components/Support";
 import { RP, routePageHref } from "@/lib/routepage";
 import { useLang } from "@/components/LangProvider";
 import { COUNTRY_NAME, TP, fill, shortName, trainPageHref } from "@/lib/trainpage";
@@ -91,6 +92,8 @@ export default function TrainPageBody({ tr }) {
             ) : <p className="muted">{L.weekNone}</p>}
             <p className="small">{L.weekPaid} <Link href="/">{L.weekPaidLink} →</Link></p>
           </section>
+
+          <SupportCard from="train" />
         </div>
 
         {stops.length > 0 && <div className="col">

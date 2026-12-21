@@ -13,6 +13,7 @@ import { ct, fill, finalDelay, refundThreshold, CLAIM, CLAIM_EU } from "@/lib/ce
 import { trainPageHref } from "@/lib/trainpage";
 import { CLAIM_PAGES } from "@/lib/claim";
 import { track } from "@/lib/track";
+import { SupportCard } from "@/components/Support";
 
 const hhmm = (m) => { const x = ((Math.round(m) % 1440) + 1440) % 1440; return `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`; };
 
@@ -125,6 +126,7 @@ export default function Certificate({ id }) {
         <Link href={`/voz/${encodeURIComponent(tr.id)}`} prefetch={false}>{tr.type} {tr.number}</Link>
         <Link href={(CLAIM_PAGES[lang] || CLAIM_PAGES.en).path} prefetch={false}>{(CLAIM_PAGES[lang] || CLAIM_PAGES.en).rulesTitle}</Link>
       </p>
+      <SupportCard from="certificate" />
     </article>
   );
 }

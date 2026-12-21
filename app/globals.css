@@ -486,6 +486,15 @@ a.primary{display:inline-block;text-decoration:none}
 .modal .kofi{display:block;text-align:center;text-decoration:none;margin:4px 0 10px;background:#13c3ff;border-color:#13c3ff;color:#06263a}
 .modal .small{font-size:12.5px}
 @media (max-width:720px){.supportbtn.top{padding:6px 11px;font-size:13px}}
+/* support card on train pages and under the delay confirmation */
+.supcard{display:flex;gap:14px;align-items:flex-start;background:#fff5f6;border:1px solid #f6c9d0}
+.supcard-heart{flex:none;width:38px;height:38px;border-radius:50%;background:#fde8eb;color:#e2475b;display:flex;align-items:center;justify-content:center;font-size:19px}
+.supcard-title{margin:2px 0 4px;font-weight:700}
+.supcard p.small{margin:0 0 10px;line-height:1.45}
+.supcard-btn{display:inline-block;background:#e2475b;color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;text-decoration:none}
+.supcard-btn:hover{filter:brightness(1.08);color:#fff}
+.cert .supcard{margin:18px 0 0;box-shadow:none}
+@media (prefers-color-scheme:dark){.supcard{background:rgba(226,71,91,.10);border-color:rgba(226,71,91,.35)}.supcard-heart{background:rgba(226,71,91,.2)}}
 
 /* day picker and the paywall for earlier days */
 .boardbar h3{margin-right:auto}
