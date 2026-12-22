@@ -15,6 +15,7 @@ import { parisDate, hhmm, detectType, detectSwissType, productFromStopId, env, s
 import { BE_STATIC_URL, detectBelgianType, isBelgianStop, localName } from "./lib/belgium.mjs";
 import { NL_STATIC_URL, NL_HEADERS, detectDutchType, stationCode } from "./lib/netherlands.mjs";
 import { latestLuxGtfsUrl, detectLuxType, isLuxStop, luxStopName, luxNumber } from "./lib/luxembourg.mjs";
+import { DK_STATIC_URL, detectDanishType, isDanishStop, dkStopName, dkNumber } from "./lib/denmark.mjs";
 
 const COUNTRY = env("COUNTRY", "fr");
 const CONFIG = {
@@ -23,9 +24,10 @@ const CONFIG = {
   be: { types: "IC,EC,Night train", gtfsUrl: BE_STATIC_URL, idPrefix: "be_" },
   nl: { types: "IC,ICD,ICE,Eurostar,EC,ECD,Night train,GoVolta", gtfsUrl: NL_STATIC_URL, idPrefix: "nl_", headers: NL_HEADERS },
   lu: { types: "RE,IC,EC,TGV,TER,ICE", gtfsUrl: null, idPrefix: "lu_" },
+  dk: { types: "IC,ICL,EC,Railjet,Snälltåget", gtfsUrl: DK_STATIC_URL, idPrefix: "dk_" },
 }[COUNTRY];
-if (!CONFIG) throw new Error(`Nepoznata zemlja COUNTRY=${COUNTRY} (dozvoljeno: fr, ch, be, nl, lu)`);
-const routeType = { ch: detectSwissType, be: detectBelgianType, nl: detectDutchType, lu: detectLuxType }[COUNTRY]; // vrsta voza iz same linije (routes.txt)
+if (!CONFIG) throw new Error(`Nepoznata zemlja COUNTRY=${COUNTRY} (dozvoljeno: fr, ch, be, nl, lu, dk)`);
+const routeType = { ch: detectSwissType, be: detectBelgianType, nl: detectDutchType, lu: detectLuxType, dk: detectDanishType }[COUNTRY]; // vrsta voza iz same linije (routes.txt)
 
 const TYPES = env("TRAIN_TYPES", CONFIG.types).split(",").map((s) => s.trim());
 const DAYS = Number(env("DAYS", "2"));
@@ -42,7 +44,8 @@ const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "frida
 // Isto važi za Belgiju (belgijske stanice imaju UIC broj 88xxxxx).
 const servesCountry = (t) => COUNTRY === "ch" ? t.stops.some((s) => /^(ch:|85\d{5})/.test(s.id))
   : COUNTRY === "be" ? t.stops.some((s) => isBelgianStop(s.id))
-  : COUNTRY === "lu" ? t.stops.some((s) => isLuxStop(s.id)) : true;
+  : COUNTRY === "lu" ? t.stops.some((s) => isLuxStop(s.id))
+  : COUNTRY === "dk" ? t.stops.some((s) => isDanishStop(s.id)) : true;
 
 // Šatl vozovi (npr. Avignon Centre ↔ Avignon TGV) imaju 6-cifrene brojeve i samo dve stanice
 // SNCF: šatlovi imaju broj od 6+ cifara, a autobusi uz TGV (Meuse TGV – Verdun, TGV Haute-Picardie – Amiens…) imaju
@@ -85,12 +88,14 @@ async function main() {
   const routes = new Map();
   const descCount = {};
   const road = new Set(); // lines served by buses or boats: their trips are skipped in every country
+  const agencies = new Map(); // Denmark: Snälltåget is known by its operator, not by a line name
+  if (COUNTRY === "dk") await read("agency.txt", (r) => agencies.set(r.agency_id, r.agency_name));
   await read("routes.txt", (r) => {
     if (isRoad(r)) { road.add(r.route_id); return; }
     if (routeType) {
-      const cat = COUNTRY === "be" ? ((r.route_short_name || "").match(/^[A-Za-z]+/) || [""])[0] : COUNTRY === "nl" || COUNTRY === "lu" ? `${r.agency_id} ${r.route_short_name}` : r.route_desc;
+      const cat = COUNTRY === "be" ? ((r.route_short_name || "").match(/^[A-Za-z]+/) || [""])[0] : COUNTRY === "nl" || COUNTRY === "lu" || COUNTRY === "dk" ? `${r.agency_id} ${r.route_short_name}` : r.route_desc;
       descCount[cat] = (descCount[cat] || 0) + 1;
-      const type = routeType(r);
+      const type = routeType(r, agencies.get(r.agency_id));
       if (type && TYPES.includes(type)) routes.set(r.route_id, { ...r, type });
     } else routes.set(r.route_id, r);
   });
@@ -108,6 +113,8 @@ async function main() {
   // 3) Stanice po vožnji (najveći fajl – čita se kao stream; redovi drugih vožnji se preskaču bez raščlanjivanja)
   await read("stop_times.txt", (r) => {
     const t = trips.get(r.trip_id);
+    // Denmark lists every station a train runs through (no boarding, no alighting): ICL 42 stops at 20 of its 47
+    if (t && COUNTRY === "dk" && r.pickup_type === "1" && r.drop_off_type === "1") return;
     if (t) t.stops.push({ seq: Number(r.stop_sequence), id: r.stop_id, arr: r.arrival_time || null, dep: r.departure_time || null });
   }, { col: "trip_id", keep: (id) => trips.has(id) });
 
@@ -133,7 +140,7 @@ async function main() {
     if (!needStops.has(r.stop_id)) return;
     const lat = parseFloat(r.stop_lat), lon = parseFloat(r.stop_lon);
     const ok = Number.isFinite(lat) && Number.isFinite(lon) && !(lat === 0 && lon === 0); // 0,0 = coordinates missing in the feed (NL: Berlin Südkreuz)
-    stopNames.set(r.stop_id, COUNTRY === "be" ? localName(r.stop_name, dutch.get(r.stop_name), ok ? lat : null, ok ? lon : null) : COUNTRY === "lu" ? luxStopName(r.stop_name) : r.stop_name);
+    stopNames.set(r.stop_id, COUNTRY === "be" ? localName(r.stop_name, dutch.get(r.stop_name), ok ? lat : null, ok ? lon : null) : COUNTRY === "lu" ? luxStopName(r.stop_name) : COUNTRY === "dk" ? dkStopName(r.stop_name) : r.stop_name);
     if (ok) stopCoords.set(r.stop_id, [Math.round(lat * 1e4) / 1e4, Math.round(lon * 1e4) / 1e4]);
     const pf = platformOf(r.stop_id, r.platform_code); // peron (Švajcarska, Belgija; SNCF ga ne objavljuje)
     if (pf) stopPf.set(r.stop_id, pf);
@@ -157,7 +164,7 @@ async function main() {
         trip_id: t.trip_id,
         service_date: d,
         country: COUNTRY,
-        number: COUNTRY === "lu" ? luxNumber(t.trip_short_name || t.trip_id) : t.trip_short_name || t.trip_headsign || t.trip_id,
+        number: COUNTRY === "lu" ? luxNumber(t.trip_short_name || t.trip_id) : COUNTRY === "dk" ? dkNumber(t.trip_short_name || t.trip_id) : t.trip_short_name || t.trip_headsign || t.trip_id,
         type: t.type,
         origin: first.name,
         destination: last.name,

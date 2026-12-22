@@ -254,4 +254,28 @@ assert.equal(lux.find((t) => t.number === "2800").origin, "Metz-Ville");
   assert.equal(noLiveStop(gv, stop(52.2617, 6.7945)), false, "Hengelo je u Holandiji");
   assert.equal(noLiveStop({ type: "Eurostar" }, stop(48.8817, 2.3559)), false, "važi samo za GoVoltu");
 }
+// ---- Danska: kašnjenja, preskočene stanice i peroni iz SIRI-ET
+{
+  const { dkUpdate } = await import("../../supabase/functions/sync-dk/live.mjs");
+  const S = (id, arr, dep, pf = null) => [0, id, arr, dep, 0, false, pf, null];
+  const row = { id: "x", service_date: "2026-12-22", stops: [S("000008600858", null, "16:26:00"), S("000008600626", "16:40:00", "16:45:00", "5"), S("000008600053", "19:30:00", "19:35:00"), S("000008600020", "20:53:00", null)],
+    live: { 8600858: [null, 0, false, "2"], 8600626: [3, 4, false, "7"], 8600053: [12, 14, false, "4"], 8600020: [11, null, true, "3"] } };
+  const u = dkUpdate(row, "2026-12-22", 17 * 60);
+  assert.deepEqual(u.d, [[0, false, null, "2"], [4, false, "7", null], [14, false, null, "4"], [11, true, null, "3"]], "prvi peron = pf, promena = apf, otkazana stanica = skipped");
+  assert.equal(u.delay_min, 14); assert.equal(u.cancelled, false);
+  assert.equal(dkUpdate(row, "2026-12-22", 23 * 60).delay_min, 14, "skraćen voz: kašnjenje poslednje stanice na kojoj staje");
+  assert.equal(dkUpdate({ ...row, stops: row.stops.map((s) => { const c = [...s]; c[6] = { 8600858: "2", 8600626: "7", 8600053: "4", 8600020: "3" }[s[1].slice(5)]; return c; }) }, "2026-12-22", 1000).d.every((x) => x[2] === null && x[3] === null), true, "isti peron = bez promene");
+  assert.equal(dkUpdate({ ...row, live: {} }, "2026-12-22", 1000), null, "bez podataka uživo");
+  const all = Object.fromEntries(Object.entries(row.live).map(([k, v]) => [k, [v[0], v[1], true, v[3]]]));
+  assert.equal(dkUpdate({ ...row, live: all }, "2026-12-22", 1000).cancelled, true);
+  // Hamburg nema u danskim podacima: nosi kašnjenje iz Padborga; posle ponoći (24:11) i dan posle
+  const ec = { id: "y", service_date: "2026-12-22", stops: [S("000008600100", "22:53:00", "23:02:00"), S("000008020400", "24:56:00", null)], live: { 8600100: [20, 25, false, null] } };
+  const e = dkUpdate(ec, "2026-12-23", 30);
+  assert.deepEqual(e.d[1], [25, false, null, null]); assert.equal(e.delay_min, 25);
+  // iz Nemačke: kašnjenje iz nemačkih podataka važi do granice i dalje, dok danski podaci ne jave svoje
+  const nb = { id: "z", service_date: "2026-12-22", names: ["Berlin Hbf", "Padborg", "Odense"], stops: [S("000008031922", null, "14:52:00"), S("000008600100", "16:53:00", "17:00:00"), S("000008600512", "18:25:00", null)], de: { "Berlin Hbf": [61, false], Padborg: [61, false] } };
+  assert.deepEqual(dkUpdate(nb, "2026-12-22", 900).d.map((x) => x[0]), [61, 61, 61]);
+  assert.deepEqual(dkUpdate({ ...nb, live: { 8600512: [43, null, false, "4"] } }, "2026-12-22", 1000).d.map((x) => x[0]), [61, 61, 43]);
+  assert.deepEqual(dkUpdate({ ...ec, names: ["Padborg", "Hamburg Hbf"], de: { "Hamburg Hbf": [0, false] } }, "2026-12-23", 30).d[1][0], 25, "nemačka 0 pre dolaska = još nepoznato");
+}
 console.log("✔ Svi testovi su prošli");
