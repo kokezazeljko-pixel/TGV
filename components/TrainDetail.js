@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getBrowserClient } from "@/lib/supabase";
 import { useSession } from "@/components/useSession";
-import { TRAIN_FIELDS, toMin, parisNowMin, ago, plannedPf, isScheduleOnly, SCHEDULE_ONLY, stopMins, serviceMin } from "@/lib/format";
+import { TRAIN_FIELDS, toMin, parisNowMin, ago, plannedPf, isScheduleOnly, noLiveNow, noLiveStop, SCHEDULE_ONLY, stopMins, serviceMin } from "@/lib/format";
 import { REASON_KEYS } from "@/lib/i18n";
 import { useLang } from "@/components/LangProvider";
 import TrainMap from "@/components/TrainMap";
@@ -188,7 +188,7 @@ export default function TrainDetail({ initialTrain }) {
           <section className="card">
             <div className="bigdelay">
               {/* the big number carries the status colour (the same text was also shown in a pill next to it) */}
-              <div className={`n num ${train.cancelled ? "d-bad" : isScheduleOnly(train) ? "" : (train.delay_min || 0) >= 15 ? "d-bad" : (train.delay_min || 0) >= 5 ? "d-warn" : "d-ok"}`}>{train.cancelled ? t("cancelled") : isScheduleOnly(train) ? t("schedLbl") : train.delay_min ? `+${train.delay_min} min` : t("onTimeLbl")}</div>
+              <div className={`n num ${train.cancelled ? "d-bad" : isScheduleOnly(train) || noLiveNow(train) ? "" : (train.delay_min || 0) >= 15 ? "d-bad" : (train.delay_min || 0) >= 5 ? "d-warn" : "d-ok"}`}>{train.cancelled ? t("cancelled") : isScheduleOnly(train) ? t("schedLbl") : noLiveNow(train) ? t("noLiveLbl") : train.delay_min ? `+${train.delay_min} min` : t("onTimeLbl")}</div>
               <div className="muted">
                 <div>{train.rt_updated_at ? t("updated", ago(train.rt_checked_at || train.rt_updated_at, t, lang)) : isScheduleOnly(train) ? t("schedShort") : departed === false ? t("notStarted") : t("noReport")}</div>
               </div>
@@ -265,7 +265,7 @@ function Stops({ train }) {
           return (
             <li key={`${s.seq ?? i}`} className={cls}>
               <span className="dot" />
-              <span>{s.name}</span>
+              <span>{s.name}{noLiveStop(train, s) && <small className="nolive">{t("noLiveLbl")}</small>}</span>
               <Platform s={s} />
               <span className="t num">
                 {s.time}

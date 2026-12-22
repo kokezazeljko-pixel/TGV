@@ -459,6 +459,7 @@ a.primary{display:inline-block;text-decoration:none}
 .board .bhead + .bsec{border-top:0}
 
 /* platform ("peron") next to each stop */
+.stops .nolive{display:block;color:var(--muted);font-size:12.5px} /* GoVolta outside the Netherlands */
 .stops .pf{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
 .stops .pf:empty{min-width:0} /* kept as an empty cell: the time column stays the last one in every row */
 .stops .pf.changed{color:var(--bad)}

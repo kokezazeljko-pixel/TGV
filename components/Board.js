@@ -9,7 +9,7 @@ import { useProfile } from "@/components/Avatar";
 import { KOFI_URL } from "@/lib/site";
 import { track } from "@/lib/track";
 import { fetchTrainsForDay, fetchTrainsUpdatedSince, fetchCommentCounts, fetchAlertTrainIds, fetchBoard } from "@/lib/queries";
-import { statusOf, toMin, fromMin, trainHref, ago, filterTrains, isShuttle, parisNowMin, plannedPf, isScheduleOnly, SCHEDULE_ONLY } from "@/lib/format";
+import { statusOf, toMin, fromMin, trainHref, ago, filterTrains, isShuttle, parisNowMin, plannedPf, isScheduleOnly, noLiveNow, SCHEDULE_ONLY } from "@/lib/format";
 import { getGeo } from "@/lib/geo";
 import { unpackTrains } from "@/lib/pack";
 import { hereMatcher, sameDest } from "@/lib/reach";
@@ -196,7 +196,7 @@ export default function Board({ initialTrains, initialCounts, today, loadError }
   // Punctuality and average delay are measured on the trains running right now (the ones on the map).
   // Counting the whole day would mix in trains that have not left yet, which always show 0 min.
   const stats = useMemo(() => {
-    const now = running.map((r) => r.tr).filter((x) => !x.cancelled && !isScheduleOnly(x)); // timetable-only trains say nothing about punctuality
+    const now = running.map((r) => r.tr).filter((x) => !x.cancelled && !isScheduleOnly(x) && !noLiveNow(x)); // timetable-only trains say nothing about punctuality
     const onTime = now.filter((x) => (x.delay_min || 0) < 5).length;
     const sum = now.reduce((a, x) => a + (x.delay_min || 0), 0);
     const avg = now.length ? sum / now.length : 0;

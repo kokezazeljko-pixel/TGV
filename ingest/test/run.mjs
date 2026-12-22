@@ -241,4 +241,17 @@ assert.equal(lux.find((t) => t.number === "2800").origin, "Metz-Ville");
   const off = ojpUpdate(row, { ...ev, cancelled: true }, 0);
   assert.equal(off.cancelled, true); assert.equal(off.delay_min, 0);
 }
+// ---- GoVolta: 0 minuta van Holandije znači "nema podatka", ne "na vreme"
+{
+  const src = readFileSync(join(here, "../../lib/format.js"), "utf8");
+  const grab = src.slice(src.indexOf("const inNL"), src.indexOf("// Is the train's delay unknown")).replace("export ", "");
+  const noLiveStop = new Function(grab + "return noLiveStop;")();
+  const gv = { type: "GoVolta" }, stop = (lat, lon, delay = 0, skipped = false) => ({ lat, lon, delay, skipped });
+  assert.equal(noLiveStop(gv, stop(48.8817, 2.3559)), true, "Paris-Nord bez podatka");
+  assert.equal(noLiveStop(gv, stop(52.3099, 7.1579)), true, "Bad Bentheim bez podatka");
+  assert.equal(noLiveStop(gv, stop(51.216, 4.4211, 14)), false, "Antwerpen sa kašnjenjem");
+  assert.equal(noLiveStop(gv, stop(51.5408, 4.4592)), false, "Roosendaal je u Holandiji");
+  assert.equal(noLiveStop(gv, stop(52.2617, 6.7945)), false, "Hengelo je u Holandiji");
+  assert.equal(noLiveStop({ type: "Eurostar" }, stop(48.8817, 2.3559)), false, "važi samo za GoVoltu");
+}
 console.log("✔ Svi testovi su prošli");

@@ -1,9 +1,9 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import StationPageBody from "@/components/StationPageBody";
 import { getServerClient } from "@/lib/supabase";
 import { COUNTRIES, pageMeta } from "@/lib/trainpage";
 import { SP, stationName, stationPageHref } from "@/lib/stationpage";
-import { findStation } from "@/lib/stations-server";
+import { findStation, movedStation } from "@/lib/stations-server";
 import { rpcStrict } from "@/lib/rpc";
 
 // One lasting page per busy station (about 10 trains a day or more), for searches like "Köln Hbf Verspätung".
@@ -40,6 +40,10 @@ export async function generateMetadata({ params }) {
 export default async function StationPage({ params }) {
   const { country, slug } = await params;
   const st = await load(country, slug);
-  if (!st) notFound();
+  if (!st) {
+    const to = COUNTRIES.includes(country) ? await movedStation(country, slug) : null;
+    if (to) redirect(to); // temporary (307): the country with more trains can change back
+    notFound();
+  }
   return <StationPageBody st={st} />;
 }

@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { getBrowserClient } from "@/lib/supabase";
 import { useSession } from "@/components/useSession";
 import { useLang } from "@/components/LangProvider";
-import { TRAIN_FIELDS, toMin, stopMins, parisDate } from "@/lib/format";
+import { TRAIN_FIELDS, toMin, stopMins, parisDate, noLiveStop } from "@/lib/format";
 import { ct, fill, finalDelay, refundThreshold, CLAIM, CLAIM_EU } from "@/lib/certificate";
 import { trainPageHref } from "@/lib/trainpage";
 import { CLAIM_PAGES } from "@/lib/claim";
@@ -64,6 +64,8 @@ export default function Certificate({ id }) {
   const country = tr.country || "fr";
   const live = !!tr.rt_updated_at;
   const stops = tr.stops || [];
+  const known = (s) => live && !tr.cancelled && !noLiveStop(tr, s); // GoVolta abroad: no times in the feed
+  const endKnown = live && !noLiveStop(tr, stops.filter((s) => !s.skipped).at(-1));
   const mins = stopMins(stops);
   const fd = finalDelay(tr);
   const thr = refundThreshold(country, tr.type);
@@ -91,10 +93,10 @@ export default function Certificate({ id }) {
 
       {tr.cancelled ? (
         <p className="cert-sum d-bad"><b>{C.cancelled}</b></p>
-      ) : live ? (
+      ) : endKnown ? (
         <p className="cert-sum">{C.arrDelay}: <b className={fd >= thr ? "d-bad" : ""}>+{fd} min</b> · {fill(fd >= thr ? C.refundYes : C.refundNo, { m: thr })}</p>
       ) : (
-        <p className="cert-sum muted">{C.noLive}</p>
+        <p className="cert-sum muted">{live ? C.noLiveEnd : C.noLive}</p>
       )}
 
       {stops.length > 0 && (
@@ -108,8 +110,8 @@ export default function Certificate({ id }) {
                 <tr key={s.seq ?? i} className={s.skipped ? "skipped" : ""}>
                   <td>{s.name}</td>
                   <td className="num">{tag && <span className="muted">{tag} </span>}{s.time || hhmm(toMin(s.dep || s.arr || "0:0"))}</td>
-                  <td className="num">{s.skipped ? C.skipped : tr.cancelled || !live ? "–" : hhmm(mins[i] + d)}</td>
-                  <td className={`num ${d >= 15 ? "d-bad" : d >= 5 ? "d-warn" : ""}`}>{s.skipped || tr.cancelled || !live ? "–" : d ? `+${d}` : "0"}</td>
+                  <td className="num">{s.skipped ? C.skipped : !known(s) ? "–" : hhmm(mins[i] + d)}</td>
+                  <td className={`num ${d >= 15 ? "d-bad" : d >= 5 ? "d-warn" : ""}`}>{s.skipped || !known(s) ? "–" : d ? `+${d}` : "0"}</td>
                 </tr>
               );
             })}
