@@ -9,7 +9,7 @@ const NO_CRAWL = ["AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "PetalBot", "B
   // (3.12.2026, Vercel observability: Amazonbot ~3,000 pages + ~3,000 pictures a day, about 2/3 of the Active CPU)
   "Amazonbot", "meta-externalagent",
   // 21.12.2026, Vercel observability 8–20.12: Meta's AI search indexer (~2,200 pages a day), Exa (~2,000 a day and
-  // rising) and OpenAI's training crawler GPTBot together made ~30% of all requests and sent no visitors.
+  // rising) and OpenAI's training crawler GPTBot together made ~23% of all requests and sent no visitors.
   // OpenAI's search crawler (OAI-SearchBot, ChatGPT search) stays allowed: it does send visitors.
   "meta-webindexer", "ExaBot", "ExaSearchBot", "GPTBot"];
 // The share picture of a train page (/train/…/opengraph-image) is drawn on the server, the most expensive thing

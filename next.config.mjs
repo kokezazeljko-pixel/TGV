@@ -7,6 +7,9 @@ const cdn = (s, swr) => [{ key: "Vercel-CDN-Cache-Control", value: `max-age=${s}
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Title, description and canonical always in <head> (22.12.2026). By default Next streams them into <body> for
+  // browsers, and the CDN then served that copy to bots too: 45 of 94 pages checked had them in the body.
+  htmlLimitedBots: /.*/,
   // station pages whose station got a clean name (supabase/migrations/20261129_stop_names_all.sql)
   async redirects() {
     return [
