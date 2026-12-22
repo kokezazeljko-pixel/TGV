@@ -9,7 +9,7 @@ import { SCHEDULE_ONLY } from "@/lib/format";
 import { FF_CATS, loadFunFacts, ffDescribe, ffRange, ffShare } from "@/lib/funfacts";
 import PunctualityTable from "@/components/PunctualityTable";
 
-const COUNTRIES = ["all", "ch", "fr", "de", "at", "pl", "es", "pt", "be", "nl", "lu"]; // same order as the main page
+const COUNTRIES = ["all", "ch", "fr", "de", "at", "pl", "dk", "es", "pt", "be", "nl", "lu"]; // same order as the main page
 
 export default function RecordsPage() {
   const { t, lang } = useLang();

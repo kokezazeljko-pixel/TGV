@@ -11,7 +11,9 @@ const NO_CRAWL = ["AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "PetalBot", "B
   // 21.12.2026, Vercel observability 8–20.12: Meta's AI search indexer (~2,200 pages a day), Exa (~2,000 a day and
   // rising) and OpenAI's training crawler GPTBot together made ~23% of all requests and sent no visitors.
   // OpenAI's search crawler (OAI-SearchBot, ChatGPT search) stays allowed: it does send visitors.
-  "meta-webindexer", "ExaBot", "ExaSearchBot", "GPTBot"];
+  "meta-webindexer", "ExaBot", "ExaSearchBot", "GPTBot",
+  // 22.12.2026: SE Ranking's backlink crawler (an SEO tool) sent ~3,300 requests in under two days
+  "SERankingBacklinksBot"];
 // The share picture of a train page (/train/…/opengraph-image) is drawn on the server, the most expensive thing
 // the site renders. It is for LinkedIn, WhatsApp, X… when someone shares a train, not for search results, but Google
 // and Bing fetched thousands of them (28.11.2026: 3 h 17 min of the free plan's 4 h of Vercel Active CPU used).
