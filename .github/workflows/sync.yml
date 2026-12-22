@@ -62,6 +62,15 @@ jobs:
           COUNTRY: lu
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      - name: Danska – red vožnje
+        if: github.event.schedule != '20 14 * * *'
+        continue-on-error: true
+        run: node ingest/sync-schedule.mjs
+        env:
+          COUNTRY: dk
+          NODE_OPTIONS: --max-old-space-size=4096
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       # bez continue-on-error: ako nešto nije u redu sa mapama ili podacima, korak pada i GitHub šalje e-mail
       - name: Provera mapa i podataka
         if: github.event.schedule != '20 14 * * *'
