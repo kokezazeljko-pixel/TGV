@@ -15,6 +15,13 @@ const nextConfig = {
     return [
       { source: "/station/de/augsburg-hauptbahnhof", destination: "/station/de/augsburg-hbf", permanent: true },
       { source: "/station/lu/hettange-grande-gare-sncf", destination: "/station/lu/hettange-grande", permanent: true },
+      // Berlin Hbf had two names (upper and lower level), and FlixTrain doubles had English ones (until 23.12.2026)
+      { source: "/station/de/berlin-hbf-tief", destination: "/station/de/berlin-hbf", permanent: true },
+      { source: "/route/de/berlin-hbf-tief--:b", destination: "/route/de/berlin-hbf--:b", permanent: true },
+      { source: "/route/de/:a--berlin-hbf-tief", destination: "/route/de/:a--berlin-hbf", permanent: true },
+      { source: "/station/de/berlin-central-station-flixtrain", destination: "/station/de/berlin-hbf", permanent: true },
+      { source: "/station/de/hamburg-central-station-flixtrain", destination: "/station/de/hamburg-hbf", permanent: true },
+      { source: "/station/de/:s-flixtrain", destination: "/station/de/:s", permanent: true },
     ];
   },
   async headers() {
