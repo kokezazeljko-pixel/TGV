@@ -26,6 +26,7 @@ import TrainMap, { PinShape } from "@/components/TrainMap";
 import Features from "@/components/Features";
 import ReportNews from "@/components/ReportNews";
 import TrainOfWeek from "@/components/TrainOfWeek";
+import MyTrainsHome from "@/components/MyTrainsHome";
 import { REPORT, RANKING } from "@/lib/faq";
 
 // "Paris-Est" = "Paris Est", "Paris Gare de Lyon Hall 1 - 2" = "Paris Gare de Lyon", but "Lyon Perrache" ≠ "Lyon Part-Dieu"
@@ -317,6 +318,7 @@ export default function Board({ initialTrains, initialCounts, today, loadError }
 
   return (
     <>
+      <MyTrainsHome />
       {/* home page hero (10.12.2026): the question, a search that filters the list below and the live figures, on the board's navy */}
       <section className="hero">
         <p className="hero-live"><span className="hero-dot" aria-hidden="true" />{t("liveNowPill")}</p>

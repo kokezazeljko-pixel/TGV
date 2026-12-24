@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getBrowserClient } from "@/lib/supabase";
-import { TRAIN_FIELDS, parisDate, statusOf, isScheduleOnly, serviceMin, parisNowMin, toMin, stopMins, trainHref } from "@/lib/format";
+import { TRAIN_FIELDS, statusOf, isScheduleOnly, serviceMin, parisNowMin, toMin, trainHref } from "@/lib/format";
+import { currentRun, runDays } from "@/lib/mytrains";
 import { translate } from "@/lib/i18n";
 import { TP, fill } from "@/lib/trainpage";
 
@@ -19,18 +20,11 @@ export default function TrainLive({ country, type, number, lang, onTrain }) {
     if (!sb) { setState({ loading: false, train: null }); return; }
     let alive = true;
     const load = async () => {
-      const days = [parisDate(-1), parisDate(0)];
+      const days = runDays();
       const { data } = await sb.from("trains").select(TRAIN_FIELDS).eq("country", country).eq("number", number).eq("type", type).in("service_date", days);
       if (!alive) return;
       const rows = (data || []).sort((a, b) => a.service_date.localeCompare(b.service_date));
-      // yesterday's run only while it is still on its way after midnight (night trains)
-      const now = parisNowMin();
-      const running = rows.find((r) => {
-        if (r.service_date !== days[0]) return false;
-        const m = stopMins(r.stops);
-        return m.length && serviceMin(r, now) <= m[m.length - 1] + (r.delay_min || 0) + 30;
-      });
-      const train = running || rows.find((r) => r.service_date === days[1]) || null;
+      const train = currentRun(rows, days);
       setState({ loading: false, train });
       onTrain?.(train);
     };

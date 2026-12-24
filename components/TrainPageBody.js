@@ -41,11 +41,10 @@ export default function TrainPageBody({ tr }) {
       <Link href="/" className="back">← Train Punctuality</Link>
       <div className="thead">
         <div>
-          <h1>{n}</h1>
-          <p>{shortName(tr.origin)} → {shortName(tr.destination)} · {tr.dep} – {tr.arr} · {(COUNTRY_NAME[lang] || COUNTRY_NAME.en)[tr.country] || tr.country}</p>
+          <div className="tline"><h1>{n}</h1><SaveTrain tr={tr} />
+          <p>{shortName(tr.origin)} → {shortName(tr.destination)} · {tr.dep} – {tr.arr} · {(COUNTRY_NAME[lang] || COUNTRY_NAME.en)[tr.country] || tr.country}</p></div>
           <p className="small"><Link href={routePageHref(tr.country, tr.origin, tr.destination)} prefetch={false}>{fill((RP[lang] || RP.en).all, { o: shortName(tr.origin), d: shortName(tr.destination) })} →</Link></p>
           <ShareTrain country={tr.country} type={tr.type} number={tr.number} />
-          <SaveTrain tr={tr} />
         </div>
       </div>
       {tr.stopped && (

@@ -175,11 +175,10 @@ export default function TrainDetail({ initialTrain }) {
       <Link href="/" className="back">{t("allTrains")}</Link>
       <div className="thead">
         <div>
-          <h2>{train.type} {train.number}</h2>
-          <p>{train.origin} → {train.destination} · {t("departsArrives", train.dep, train.arr)}</p>
+          <div className="tline"><h2>{train.type} {train.number}</h2>{/^\d+$/.test(train.number || "") && <SaveTrain tr={{ country: train.country || "fr", type: train.type, number: train.number, origin: train.origin, destination: train.destination, dep: train.dep }} />}
+          <p>{train.origin} → {train.destination} · {t("departsArrives", train.dep, train.arr)}</p></div>
           {/^\d+$/.test(train.number || "") && <p className="small"><Link href={trainPageHref(train.country || "fr", train.type, train.number)} prefetch={false}>{(TP[lang] || TP.en).trainPage}</Link></p>}
           <ShareTrain country={train.country} type={train.type} number={train.number} />
-          {train.number && <SaveTrain tr={{ country: train.country || "fr", type: train.type, number: train.number, origin: train.origin, destination: train.destination, dep: train.dep }} />}
         </div>
       </div>
 

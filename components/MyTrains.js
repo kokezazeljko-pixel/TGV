@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { getBrowserClient } from "@/lib/supabase";
 import { useLang } from "@/components/LangProvider";
 import { MT } from "@/lib/i18n-mytrains";
+import { moveToAccount } from "@/lib/mytrains";
 import { shortName, trainPageHref } from "@/lib/trainpage";
 
 const STEPS = [5, 10, 15, 30, 60];
@@ -17,7 +18,7 @@ export default function MyTrains({ uid }) {
   const [rows, setRows] = useState(null);
 
   useEffect(() => {
-    sb.from("saved_trains").select("country,type,number,origin,destination,dep,min_delay,notify").order("created_at").then(({ data }) => setRows(data || []));
+    moveToAccount(sb).then(() => sb.from("saved_trains").select("country,type,number,origin,destination,dep,min_delay,notify").order("created_at")).then(({ data }) => setRows(data || []));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uid]);
 
