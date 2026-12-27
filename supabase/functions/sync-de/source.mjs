@@ -51,7 +51,13 @@ async function schedule() {
   // a new timetable can rename trips: old rows of the same days are removed
   const fresh = new Set(rows.map((r) => r.id));
   for (const d of dates) {
-    const old = await rest("GET", `trains?select=id&country=eq.de&service_date=eq.${d}&limit=5000`);
+    // read in pages: the API returns at most 1000 rows, and right after a new timetable a day has old + new rows (~1700)
+    const old = [];
+    for (let off = 0; ; off += 1000) {
+      const page = await rest("GET", `trains?select=id&country=eq.de&service_date=eq.${d}&order=id&limit=1000&offset=${off}`);
+      old.push(...page);
+      if (page.length < 1000) break;
+    }
     const stale = old.map((r) => r.id).filter((id) => !fresh.has(id) && !id.includes("_de_FLX") && !id.includes("_de_X-")); // FlixTrain rows come from kind=flix, X- rows from kind=extra
     for (let i = 0; i < stale.length; i += 80) await rest("DELETE", `trains?id=in.(${encodeURIComponent(stale.slice(i, i + 80).map((id) => `"${id}"`).join(","))})`, null, { Prefer: "return=minimal" });
   }
