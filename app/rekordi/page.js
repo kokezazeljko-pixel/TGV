@@ -81,7 +81,9 @@ export default function RecordsPage() {
                         ? <Link href={`/?c=${r.country}&station=${encodeURIComponent(r.station)}`} title={t("ffShowMap")}>{r.title}</Link>
                         : r.route
                           ? <Link href={`/?c=${r.country}&route=${encodeURIComponent(r.route.a + "~" + r.route.b)}&tone=${r.route.tone}`} title={t("ffShowMap")}>{r.title}</Link>
-                          : <span>{r.title}</span>}
+                          : r.href
+                            ? <Link href={r.href} prefetch={false}>{r.title}</Link>
+                            : <span>{r.title}</span>}
                     </div>
                     <div className="fact-sub">{r.sub.join(" · ")}</div>
                   </div>

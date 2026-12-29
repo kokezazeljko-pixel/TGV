@@ -52,7 +52,9 @@ export default function FunFacts({ country, onStation, onRoute }) {
                 ? <button type="button" className="fact-link" onClick={() => onStation(c.pick)} title={t("ffShowMap")}>{c.title}</button>
                 : c.line
                   ? <button type="button" className="fact-link" onClick={() => onRoute(c.line)} title={t("ffShowMap")}>{c.title}</button>
-                  : c.title}
+                  : c.href
+                    ? <Link href={c.href} prefetch={false} className="fact-link">{c.title}</Link>
+                    : c.title}
             </div>
             <div className="fact-sub">{c.sub.join(" · ")}</div>
             <button type="button" className="fact-share" onClick={() => share(c)} aria-label={`${t("ffShare")}: ${t(c.k)}`}>
