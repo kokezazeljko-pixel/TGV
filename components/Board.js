@@ -27,6 +27,7 @@ import Features from "@/components/Features";
 import ReportNews from "@/components/ReportNews";
 import TrainOfWeek from "@/components/TrainOfWeek";
 import MyTrainsHome from "@/components/MyTrainsHome";
+import Welcome, { FIND_ID } from "@/components/Welcome";
 import { REPORT, RANKING } from "@/lib/faq";
 
 // "Paris-Est" = "Paris Est", "Paris Gare de Lyon Hall 1 - 2" = "Paris Gare de Lyon", but "Lyon Perrache" ≠ "Lyon Part-Dieu"
@@ -316,8 +317,12 @@ export default function Board({ initialTrains, initialCounts, today, loadError }
   const [moreLive, setMoreLive] = useState(ROWS), [moreDay, setMoreDay] = useState(ROWS);
   useEffect(() => { setMoreLive(ROWS); setMoreDay(ROWS); }, [country, day, station, type, status, q, listCountry]);
 
+  // "Find my train" on the account page leads here: straight into the search box
+  useEffect(() => { if (window.location.hash === `#${FIND_ID}`) document.getElementById(FIND_ID)?.focus(); }, []);
+
   return (
     <>
+      <Welcome />
       <MyTrainsHome />
       {/* home page hero (10.12.2026): the question, a search that filters the list below and the live figures, on the board's navy */}
       <section className="hero">
@@ -325,7 +330,7 @@ export default function Board({ initialTrains, initialCounts, today, loadError }
         <h2 className="hero-title">{t("heroTitle")}</h2>
         <p className="hero-sub">{t("heroSub")}</p>
         <form className="hero-search" role="search" onSubmit={(e) => { e.preventDefault(); document.getElementById("board")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("heroPh")} aria-label={t("search")} />
+          <input type="search" id={FIND_ID} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("heroPh")} aria-label={t("search")} />
           <button type="submit">{t("heroFind")}</button>
         </form>
         <div className="countries" role="group" aria-label={t("countryGroup")}>

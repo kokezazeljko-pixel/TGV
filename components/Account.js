@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Welcome from "@/components/Welcome";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getBrowserClient } from "@/lib/supabase";
 import { useLang } from "@/components/LangProvider";
@@ -144,6 +145,7 @@ export default function Account({ session, next, SetPassword }) {
 
   return (
     <div className="acct">
+      <Welcome next={next} />
       {/* profile card: what other passengers see */}
       <section className="card acct-hero">
         <Avatar src={current} name={shownName(p)} size={96} />

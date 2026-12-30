@@ -809,6 +809,11 @@ section.board .paywall p{color:color-mix(in srgb,var(--board-fg) 75%,transparent
 .mt-r{display:block}
 .mt-x{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;padding:8px;cursor:pointer}
 .myhome > p{margin:6px 0 0}
+.welcome{position:relative;border-color:#d99a1e;margin:14px 0;padding-right:44px}
+.acct > .welcome{margin:0}
+.welcome h3{margin:0 0 4px}
+.welcome p{margin:0 0 12px}
+.welcome .mt-x{position:absolute;top:8px;right:8px}
 .mytrains{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .mytrains li{padding-bottom:10px;border-bottom:1px solid var(--line, #e5e9f0)}
 .mytrains li:last-child{border-bottom:0;padding-bottom:0}
