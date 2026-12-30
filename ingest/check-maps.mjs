@@ -6,7 +6,10 @@
 //  3) da svaka stanica ima svoju tačku na liniji mape te zemlje (ne samo "negde blizu linije"),
 //  4) da mapa ima liniju između dve uzastopne stanice, bez velikog zaobilaska,
 //  5) da nijedan voz nema nemoguće kašnjenje (preko 12 sati),
-//  6) kako su izgledali podaci uživo JUČE (upozorenja, ne greške – samo se ispišu, i u rezimeu koraka na GitHubu):
+//  6) da li je voz nacrtan prugom kojom stvarno ide, kroz gradove kroz koje prolazi (31.12.2026, ingest/lib/corridors.mjs):
+//     na mapi svake zemlje i na mapi Evrope, poređenjem sa drugim vozovima iste brzine. Relacija sa bar MANY vožnji dnevno
+//     mimo grada je greška, ređe (preusmeren ili noćni voz) samo upozorenje; put bar dvostruko duži od prave je uvek greška,
+//  7) kako su izgledali podaci uživo JUČE (upozorenja, ne greške – samo se ispišu, i u rezimeu koraka na GitHubu):
 //     voz koji staje na najviše jednoj stanici a nije označen kao otkazan (27.10.2026: ICE 2510 Berlin–Hamburg bio je
 //     otkazan, a na sajtu "na vreme"), i zemlja u kojoj je broj vozova sa podacima uživo pao na manje od pola
 //     broja od istog dana prošle nedelje (feed ne radi). Zemlja bez ijednog voza sa podacima uživo juče JESTE greška.
@@ -115,6 +118,21 @@ function checkCountry(c, net, trains, problems) {
   for (const [hop, why] of detours) problems.push(`${c}: loša linija na mapi: ${hop} (${why})`);
 }
 
+const MANY = 6; // trips a day drawn past a town before it counts as an error
+async function checkCorridors(trains, problems, warnings) {
+  const { corridors } = await import("./lib/corridors.mjs");
+  const { wrong, far } = corridors(trains, [...COUNTRIES, ...(COUNTRIES.length > 1 ? ["all"] : [])]);
+  const onOwn = new Set(wrong.filter((w) => w.map !== "all").map((w) => w.c + w.hop)); // the map of Europe repeats most of them
+  const list = wrong.filter((w) => w.map !== "all" || !onOwn.has(w.c + w.hop)).sort((a, b) => b.n - a.n);
+  const name = (m) => (m === "all" ? "mapa Evrope" : `mapa ${m}`);
+  for (const w of list) {
+    const text = `${name(w.map)}: ${w.hop} (${w.train}, ${w.min} min, ${w.n} vožnji) nacrtano mimo: ${w.missed.slice(0, 4).map(([s, km]) => `${s} ${km} km`).join(", ")} – tuda ide ${w.twin} (${w.twinMin} min)`;
+    (w.n >= MANY ? problems : warnings).push(w.n >= MANY ? `pogrešna trasa, ${text}` : `trasa, ${text}`);
+  }
+  for (const f of far) problems.push(`${name(f.map)}: ${f.hop} (${f.train}) nacrtano u krug: ${f.km} km umesto ${f.direct} km`);
+  console.log(`Trase (kroz koje gradove voz prolazi): ${list.length} relacija za proveru, ${list.filter((w) => w.n >= MANY).length} grešaka, u krug: ${far.length}`);
+}
+
 async function main() {
   const trains = (await loadTrains()).filter((t) => COUNTRIES.includes(t.country));
   console.log(`Provera za ${today}: ${trains.length} vozova (${COUNTRIES.join(", ")})`);
@@ -135,8 +153,10 @@ async function main() {
     checkCountry(c, net, mine, problems);
     console.log(`${c}: ${mine.length} vozova, problema: ${problems.length - before}`);
   }
-  // 6) yesterday's live data: warnings only, and an error when a country had no live data at all
   const warnings = [];
+  // 6) the line each train is drawn along; a failure of this check itself must not hide the others
+  try { await checkCorridors(trains, problems, warnings); } catch (e) { problems.push(`provera trasa nije uspela: ${String(e).slice(0, 200)}`); }
+  // 7) yesterday's live data: warnings only, and an error when a country had no live data at all
   try {
     const y = dayBefore(today);
     const yt = await loadTrains(y, "id,country,number,type,cancelled,rt_updated_at,stops");
@@ -166,11 +186,11 @@ async function main() {
     }
   } catch (e) { warnings.push(`provera jučerašnjih podataka nije uspela: ${String(e).slice(0, 200)}`); }
   if (warnings.length) {
-    console.log(`\n⚠ Upozorenja (podaci uživo juče): ${warnings.length}`);
+    console.log(`\n⚠ Upozorenja (retke trase, podaci uživo juče): ${warnings.length}`);
     for (const w of warnings.slice(0, 100)) console.log(" - " + w);
     if (process.env.GITHUB_STEP_SUMMARY) {
       const { appendFile } = await import("node:fs/promises");
-      await appendFile(process.env.GITHUB_STEP_SUMMARY, `### ⚠ Podaci uživo juče: ${warnings.length} upozorenja\n\n${warnings.slice(0, 100).map((w) => "- " + w).join("\n")}\n`);
+      await appendFile(process.env.GITHUB_STEP_SUMMARY, `### ⚠ Mape i podaci uživo juče: ${warnings.length} upozorenja\n\n${warnings.slice(0, 100).map((w) => "- " + w).join("\n")}\n`);
     }
   }
   if (problems.length) {
@@ -178,7 +198,7 @@ async function main() {
     for (const p of problems.slice(0, 200)) console.log(" - " + p);
     process.exit(1);
   }
-  console.log("\n✔ Sve stanice su na mapama, nema autobusa, stanica sa koordinatama 0,0 ni nemogućih kašnjenja.");
+  console.log("\n✔ Sve stanice su na mapama, trase prolaze kroz prave gradove, nema autobusa, stanica sa koordinatama 0,0 ni nemogućih kašnjenja.");
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });
