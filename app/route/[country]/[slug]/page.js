@@ -6,6 +6,7 @@ import { RP, routePageHref } from "@/lib/routepage";
 import { findRoute, findArchivedRoute, findSimilarRoute } from "@/lib/routes-server";
 import { stationLinks } from "@/lib/stations-server";
 import { rpcStrict } from "@/lib/rpc";
+import { googleRoute, NOT_IN_GOOGLE } from "@/lib/google";
 
 // One lasting page per route (origin → destination of our trains, or a pair of busy stations on the way),
 // for searches like "Paris Lyon train delay".
@@ -49,7 +50,8 @@ export async function generateMetadata({ params }) {
   const { title, description } = pageMeta(RP, country, v);
   const url = routePageHref(country, r.origin, r.destination);
   if (r.stopped) return { title, description, robots: { index: false, follow: true } };
-  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: "website" } };
+  const robots = googleRoute(country, url.split("/").pop()) ? {} : { robots: NOT_IN_GOOGLE };
+  return { title, description, ...robots, alternates: { canonical: url }, openGraph: { title, description, url, type: "website" } };
 }
 
 export default async function RoutePage({ params }) {

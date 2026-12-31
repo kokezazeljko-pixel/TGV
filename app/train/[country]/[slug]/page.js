@@ -4,6 +4,7 @@ import { getServerClient, isConfigured } from "@/lib/supabase";
 import { COUNTRIES, TP, parseTrainSlug, typeSlug, trainPageHref, shortName, pageMeta } from "@/lib/trainpage";
 import { stationLinks } from "@/lib/stations-server";
 import { rpcStrict } from "@/lib/rpc";
+import { googleTrain, NOT_IN_GOOGLE } from "@/lib/google";
 
 // One lasting page per train number, for search engines ("ICE 597 delay", "TGV 8702 retard").
 // Rendered on each visit (no ISR cache): with ~9,000 train pages and search engines crawling them, cached pages
@@ -58,7 +59,8 @@ export async function generateMetadata({ params }) {
   const n = `${tr.type} ${tr.number}`, r = `${shortName(tr.origin)} – ${shortName(tr.destination)}`;
   const { title, description } = pageMeta(TP, country, { n, r });
   const url = trainPageHref(country, tr.type, tr.number);
-  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: "website" } };
+  const robots = googleTrain(country, tr.number) ? {} : { robots: NOT_IN_GOOGLE };
+  return { title, description, ...robots, alternates: { canonical: url }, openGraph: { title, description, url, type: "website" } };
 }
 
 export default async function TrainNumberPage({ params }) {
