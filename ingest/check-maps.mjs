@@ -159,7 +159,7 @@ async function main() {
   // 7) yesterday's live data: warnings only, and an error when a country had no live data at all
   try {
     const y = dayBefore(today);
-    const yt = await loadTrains(y, "id,country,number,type,cancelled,rt_updated_at,stops");
+    const yt = await loadTrains(y, "id,country,number,type,cancelled,rt_updated_at,delay_min,stops");
     for (const t of yt) {
       const st = t.stops || [], sk = st.filter((s) => s.skipped).length;
       // a train that still stops at one station at most takes nobody anywhere; one running part of its route
@@ -178,6 +178,9 @@ async function main() {
       const n = live(mine), canc = mine.filter((t) => t.cancelled).length;
       console.log(`${c} juče: ${mine.length} vozova, sa podacima uživo ${n} (${Math.round((100 * n) / mine.length)} %), otkazano ${canc}`);
       if (!n) { problems.push(`${c}: juče (${y}) nijedan voz nije dobio podatke uživo – feed verovatno ne radi`); continue; }
+      // a feed that lost its delays (Spain 29.12.2026: every train "on time" for three days)
+      const late = mine.filter((t) => t.rt_updated_at && t.delay_min > 0).length;
+      if (n >= 100 && late < n * 0.02) problems.push(`${c}: juče (${y}) samo ${late} od ${n} vozova ima ikakvo kašnjenje – feed verovatno više ne šalje kašnjenja`);
       const past = week.map((rows) => live(rows.filter((t) => t.country === c)));
       // compared with the same weekday a week earlier (7.12.2026: Luxembourg runs half as many trains on Sundays,
       // so the 7-day average gave a false warning every Sunday); the average is shown too
