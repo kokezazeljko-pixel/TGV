@@ -1,10 +1,40 @@
 // Spain (Renfe): official timetable of the high-speed and long-distance trains (GTFS "Alta Velocidad, Larga y
 // Media Distancia", data.renfe.com, CC BY 4.0) and live delays from Renfe's GTFS-RT feed (no key needed).
-// Renfe lists only trains that deviate from the timetable: a running train missing from the feed is on time.
-import { hhmm } from "./util.mjs";
+// Until 29.12.2026 Renfe listed only trains that deviate from the timetable: a running train missing from the feed was on time.
+import { gtfsToEpoch, hhmm } from "./util.mjs";
 
 export const ES_STATIC_URL = "https://ssl.renfe.com/gtransit/Fichero_AV_LD/google_transit.zip";
 export const ES_TRAINS_URL = "https://gtfsrt.renfe.com/trip_updates_LD.pb";
+// The trains on Renfe's public live map, with the delay of each. Used while the GTFS-RT feed carries no delays: since
+// 29/30.12.2026 it lists every running train with a meaningless time and no "delay", so all Spanish trains looked on time.
+export const ES_FLEET_URL = "https://tiempo-real.largorecorrido.renfe.com/renfe-visor/flotaLD.json";
+
+// Does the GTFS-RT feed say how late the trains are? Without trains in it (night) there is nothing to decide: null
+export function feedHasDelays(entities) {
+  const tus = (entities || []).map((e) => e.tripUpdate).filter((tu) => tu && tu.stopTimeUpdates?.length);
+  if (!tus.length) return null;
+  return tus.some((tu) => tu.delay != null || tu.stopTimeUpdates.some((u) => u.arrival?.delay != null || u.departure?.delay != null));
+}
+
+// One train of the live map: { codEstSig: next station, horaLlegadaSigEst: expected there (Madrid time), ultRetraso: last
+// known delay in minutes, time: last position }. The stops already passed keep their delay. Null = nothing to write:
+// a position older than 20 minutes, or no delay. A train that is not on the map is NOT taken as on time.
+export function applyFleet(row, tr, nowSec) {
+  const last = parseInt(tr?.ultRetraso, 10);
+  if (!Number.isFinite(last) || !(nowSec - Number(tr.time) < 1200)) return null;
+  const at = (s) => gtfsToEpoch(row.service_date, s.arr || s.dep);
+  let next = row.stops.findIndex((s) => s.id === tr.codEstSig), delay = last;
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})/.exec(tr.horaLlegadaSigEst || "");
+  if (next > 0 && m) { // the expected time at the next station is newer than the last measured delay
+    const d = Math.round((gtfsToEpoch(m[1], m[2]) - at(row.stops[next])) / 60);
+    if (Math.abs(d - last) <= 15) delay = d;
+  }
+  delay = Math.max(0, delay);
+  if (next < 0) next = row.stops.findIndex((s) => at(s) + delay * 60 >= nowSec);
+  if (next < 0) next = row.stops.length - 1;
+  const stops = row.stops.map((s, i) => ({ ...s, delay: i < next ? s.delay || 0 : delay }));
+  return { id: row.id, delay_min: delay, cancelled: false, stops };
+}
 
 // routes.txt route_short_name -> type shown on the site. Avant (short high-speed trains: Madrid–Toledo/Segovia,
 // Sevilla–Córdoba–Málaga, Barcelona–Lleida/Girona…) since 20.12.2026. Left out: MD, REGIONAL, REG.EXP., PROXIMDAD (regional trains).

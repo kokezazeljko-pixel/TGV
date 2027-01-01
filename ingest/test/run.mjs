@@ -199,6 +199,19 @@ assert.equal(lux.find((t) => t.number === "2800").origin, "Metz-Ville");
   assert.equal(esTrainKey(`006212${DATE}`), "621");
   assert.equal(esStopName("Córdoba-Julio Anguita"), "Córdoba");
   assert.equal(esStopName("Bilbao-Intermod. Abando Indalecio Prieto"), "Bilbao-Abando");
+  // 30.12.2026: GTFS-RT without delays -> the trains of Renfe's live map
+  const { feedHasDelays, applyFleet } = await import("../lib/spain.mjs");
+  const { gtfsToEpoch } = await import("../lib/util.mjs");
+  assert.equal(feedHasDelays([]), null);
+  assert.equal(feedHasDelays([{ tripUpdate: { trip: {}, stopTimeUpdates: [{ stopId: "1", arrival: { time: 5 } }] } }]), false);
+  assert.equal(feedHasDelays([{ tripUpdate: { trip: {}, stopTimeUpdates: [{ stopId: "1", arrival: { delay: 300 } }] } }]), true);
+  const day = "2027-01-01", now = gtfsToEpoch(day, "10:16:00");
+  const row = { id: "x", service_date: day, stops: [{ id: "71801", dep: "08:50:00", delay: 2 }, { id: "78400", arr: "09:59:00", dep: "10:01:00", delay: 2 }, { id: "04104", arr: "11:00:00", delay: 2 }] };
+  const tr = { codComercial: "00438", codEstSig: "78400", horaLlegadaSigEst: "2027-01-01T10:22:00", ultRetraso: "15", time: now - 30 };
+  assert.deepEqual(applyFleet(row, tr, now).stops.map((s) => s.delay), [2, 23, 23], "očekivani dolazak na sledeću stanicu");
+  assert.equal(applyFleet(row, { ...tr, ultRetraso: "-4", horaLlegadaSigEst: "2027-01-01T09:55:00" }, now).delay_min, 0);
+  assert.equal(applyFleet(row, { ...tr, horaLlegadaSigEst: "2027-01-01T08:40:00" }, now).delay_min, 15, "besmislen dolazak: poslednje kašnjenje");
+  assert.equal(applyFleet(row, { ...tr, time: now - 3000 }, now), null, "stara pozicija");
 }
 // Nemačka: voz koji staje još samo na jednoj stanici je otkazan (30.10.2026: ICE 1674 Frankfurt–Bremen, 8 od 9 otkazano),
 // a voz koji vozi bar deo puta (IC 2162 samo Vaihingen–Karlsruhe) nije
