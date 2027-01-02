@@ -17,7 +17,7 @@ const KNOWN = new Set([
   "Berlin Hbf|Braunschweig Hbf", // normally via Stendal; the slow ones (131 min) are sent via Magdeburg during works
 ].map((k) => k.split("|").sort().join("|")));
 
-const toMin = (s) => { const [h, m] = String(s.arr || s.dep || s.time || "").split(":").map(Number); return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null; };
+const toMin = (s, leave) => { const [h, m] = String((leave ? s.dep || s.arr : s.arr || s.dep) || s.time || "").split(":").map(Number); return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null; };
 const kmBetween = (a, b) => Math.hypot((a.lon - b.lon) * Math.cos((((a.lat + b.lat) / 2) * Math.PI) / 180), a.lat - b.lat) * 111.2;
 const segKm = (p, pts) => { // distance from a point to a drawn line, in map units
   let best = Infinity;
@@ -34,8 +34,8 @@ export function corridors(trains, maps) {
   const hops = new Map(), via = new Map();
   for (const t of trains) {
     const st = (t.stops || []).filter((s) => Number.isFinite(s.lat) && Number.isFinite(s.lon) && s.lat && toMin(s) != null);
-    const id = st.map((s) => `${s.name}|${s.lat.toFixed(2)}|${s.lon.toFixed(2)}`), at = st.map(toMin), train = `${t.type} ${t.number || ""}`.trim();
-    const mins = (i, j) => (at[j] - at[i] + 2880) % 1440;
+    const id = st.map((s) => `${s.name}|${s.lat.toFixed(2)}|${s.lon.toFixed(2)}`), at = st.map((s) => toMin(s)), from = st.map((s) => toMin(s, true)), train = `${t.type} ${t.number || ""}`.trim();
+    const mins = (i, j) => (at[j] - from[i] + 2880) % 1440; // from departure to arrival: the EC waits 8 min in Breda (2.1.2027)
     for (let i = 1; i < st.length; i++) {
       const k = `${t.country}#${id[i - 1]}#${id[i]}`, h = hops.get(k), m = mins(i - 1, i);
       if (h) { h.n++; h.min = Math.min(h.min, m); } else hops.set(k, { c: t.country, a: st[i - 1], b: st[i], ab: `${id[i - 1]}#${id[i]}`, n: 1, min: m, train });
